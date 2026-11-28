@@ -1,7 +1,9 @@
 // Sentence library: the user's saved sentences, kept in localStorage and synced
 // across tabs. Backup format (also what the Data panel exports):
 //
-//   { "app": "reibun", "version": 1, "sentences": [ { id, ja, en?, note?, added, updated } ] }
+//   { "app": "avalon", "version": 1, "sentences": [ { id, text, tr?, note?, added, updated } ] }
+//
+// text is the English sentence, tr a translation (usually Japanese).
 
 import { STORAGE_KEYS, SCHEMA_VERSION } from './constants.js';
 
@@ -11,8 +13,8 @@ let sentences = [];
 const newId = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const clean = (s) => ({
   id: String(s.id || newId()),
-  ja: String(s.ja || '').trim(),
-  en: s.en ? String(s.en) : '',
+  text: String(s.text || '').trim(),
+  tr: s.tr ? String(s.tr) : '',
   note: s.note ? String(s.note) : '',
   added: Number(s.added) || Date.now(),
   updated: Number(s.updated) || Number(s.added) || Date.now(),
@@ -21,7 +23,7 @@ const clean = (s) => ({
 function read() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.LIBRARY) || 'null');
-    return Array.isArray(raw?.sentences) ? raw.sentences.map(clean).filter((s) => s.ja) : [];
+    return Array.isArray(raw?.sentences) ? raw.sentences.map(clean).filter((s) => s.text) : [];
   } catch (_) {
     return [];
   }
@@ -41,7 +43,7 @@ function emit() {
 }
 
 function exportData() {
-  return { app: 'reibun', version: SCHEMA_VERSION, sentences };
+  return { app: 'avalon', version: SCHEMA_VERSION, sentences };
 }
 
 window.addEventListener('storage', (e) => {
@@ -63,10 +65,10 @@ export const store = {
     listeners.add(fn);
     return () => listeners.delete(fn);
   },
-  find: (ja) => sentences.find((s) => s.ja === String(ja).trim()),
+  find: (text) => sentences.find((s) => s.text === String(text).trim()),
   get: (id) => sentences.find((s) => s.id === id),
   add(entry) {
-    const existing = store.find(entry.ja);
+    const existing = store.find(entry.text);
     if (existing) return existing;
     const s = clean({ ...entry, id: newId(), added: Date.now() });
     sentences = [s, ...sentences];
@@ -91,8 +93,8 @@ export const store = {
   summary: () => ({ ja: `保存した例文 ${sentences.length} 件`, en: `${sentences.length} saved sentence${sentences.length === 1 ? '' : 's'}` }),
   exportText: () => JSON.stringify(exportData(), null, 2),
   importData(parsed) {
-    if (!parsed || parsed.app !== 'reibun' || !Array.isArray(parsed.sentences)) throw new Error('not a Reibun backup');
-    sentences = parsed.sentences.map(clean).filter((s) => s.ja);
+    if (!parsed || parsed.app !== 'avalon' || !Array.isArray(parsed.sentences)) throw new Error('not an Avalon backup');
+    sentences = parsed.sentences.map(clean).filter((s) => s.text);
     persist();
   },
   wipe() {

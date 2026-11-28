@@ -1,149 +1,255 @@
-// Token normalisation: kuromoji (IPADIC) tokens → the shape every Reibun tool uses.
+// Token normalisation: wink-nlp tokens (wink-reader.js) → the shape every Avalon tool uses.
 //
-//   { i, surface, base, reading, pos, pos1, pos2, pos3, ctype, cform, start, end, kind }
+//   { i, surface, lower, base, pos, kind, form, start, end, space, ent }
 //
-// reading is hiragana; kind is a coarse word class (see KINDS) used for colouring and
-// for the chunking rules in bunsetsu.js. Pure functions, no DOM: tested under Node.
+// pos is the Universal Dependencies tag; kind a finer word class (see KINDS) used for
+// colouring and chunking; form the inflection (past, past participle, -ing, plural,
+// comparative…; see FORMS). lower has curly apostrophes straightened, so word lists
+// can be written with plain ones. Pure functions, no DOM: tested under Node.
 
-const katakanaToHiragana = (s) => String(s || '').replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
-const star = (v) => (v === '*' || v == null ? '' : v);
+import { IRREGULAR, MODALS, REPORTING } from './lexicon.js';
 
-// Coarse word classes. `group` picks the colour (css: --pos-<group>).
+// Word classes. `group` picks the colour (css: --pos-<group>).
 export const KINDS = {
   noun: { group: 'noun', ja: '名詞', en: 'Noun' },
   pronoun: { group: 'noun', ja: '代名詞', en: 'Pronoun' },
   proper: { group: 'noun', ja: '固有名詞', en: 'Proper noun' },
-  number: { group: 'noun', ja: '数', en: 'Number' },
-  nominalizer: { group: 'noun', ja: '形式名詞', en: 'Nominalizer' },
-  suffix: { group: 'noun', ja: '接尾辞', en: 'Suffix' },
+  number: { group: 'noun', ja: '数詞', en: 'Number' },
   verb: { group: 'verb', ja: '動詞', en: 'Verb' },
-  'aux-verb': { group: 'aux', ja: '補助動詞', en: 'Helper verb' },
-  'verb-suffix': { group: 'aux', ja: '動詞接尾辞', en: 'Verb suffix' },
-  'i-adj': { group: 'adj', ja: 'い形容詞', en: 'i-adjective' },
-  'na-adj': { group: 'adj', ja: 'な形容詞', en: 'na-adjective' },
-  'aux-adj': { group: 'aux', ja: '補助形容詞', en: 'Helper adjective' },
+  aux: { group: 'aux', ja: '助動詞（be・have・do）', en: 'Auxiliary (be, have, do)' },
+  modal: { group: 'aux', ja: '法助動詞', en: 'Modal verb' },
+  adjective: { group: 'adj', ja: '形容詞', en: 'Adjective' },
   adverb: { group: 'adverb', ja: '副詞', en: 'Adverb' },
-  adnominal: { group: 'adverb', ja: '連体詞', en: 'Pre-noun adjectival' },
-  conjunction: { group: 'other', ja: '接続詞', en: 'Conjunction' },
-  particle: { group: 'particle', ja: '助詞', en: 'Particle' },
-  auxiliary: { group: 'aux', ja: '助動詞', en: 'Auxiliary' },
-  prefix: { group: 'other', ja: '接頭辞', en: 'Prefix' },
-  interjection: { group: 'other', ja: '感動詞', en: 'Interjection' },
-  symbol: { group: 'symbol', ja: '記号', en: 'Symbol' },
+  determiner: { group: 'other', ja: '限定詞（冠詞など）', en: 'Determiner' },
+  preposition: { group: 'particle', ja: '前置詞', en: 'Preposition' },
+  particle: { group: 'particle', ja: '小辞（to・not・副詞的小辞）', en: 'Particle' },
+  conjunction: { group: 'other', ja: '等位接続詞', en: 'Coordinating conjunction' },
+  subordinator: { group: 'other', ja: '従属接続詞', en: 'Subordinating conjunction' },
+  interjection: { group: 'other', ja: '間投詞', en: 'Interjection' },
+  symbol: { group: 'symbol', ja: '記号', en: 'Punctuation' },
   other: { group: 'other', ja: 'その他', en: 'Other' },
 };
 
 // Legend order for the colour key.
 export const POS_GROUPS = [
-  { id: 'noun', ja: '名詞', en: 'Noun' },
+  { id: 'noun', ja: '名詞・代名詞', en: 'Noun' },
   { id: 'verb', ja: '動詞', en: 'Verb' },
+  { id: 'aux', ja: '助動詞', en: 'Auxiliary' },
   { id: 'adj', ja: '形容詞', en: 'Adjective' },
-  { id: 'adverb', ja: '副詞・連体詞', en: 'Adverb' },
-  { id: 'particle', ja: '助詞', en: 'Particle' },
-  { id: 'aux', ja: '助動詞・補助', en: 'Auxiliary' },
-  { id: 'other', ja: 'その他', en: 'Other' },
+  { id: 'adverb', ja: '副詞', en: 'Adverb' },
+  { id: 'particle', ja: '前置詞・小辞', en: 'Preposition' },
+  { id: 'other', ja: '冠詞・接続詞など', en: 'Other' },
 ];
 
-function kindOf(pos, pos1) {
+export const FORMS = {
+  base: { ja: '原形', en: 'Base form' },
+  pres3: { ja: '三人称単数現在（-s）', en: 'Present, 3rd person singular (-s)' },
+  pres: { ja: '現在形', en: 'Present' },
+  past: { ja: '過去形', en: 'Past' },
+  pastpart: { ja: '過去分詞', en: 'Past participle' },
+  ed: { ja: '過去形／過去分詞', en: 'Past or past participle' },
+  ing: { ja: '-ing形（現在分詞・動名詞）', en: '-ing form (present participle / gerund)' },
+  modal: { ja: '法助動詞', en: 'Modal' },
+  plural: { ja: '複数形', en: 'Plural' },
+  comparative: { ja: '比較級', en: 'Comparative' },
+  superlative: { ja: '最上級', en: 'Superlative' },
+  possessive: { ja: '所有格', en: 'Possessive' },
+};
+
+const ALWAYS_SCONJ = new Set(['although', 'because', 'unless', 'whereas', 'whilst', 'lest']);
+const SUBJECT_PRONOUNS = new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they', 'nobody', 'everyone', 'everybody', 'someone', 'somebody', 'anyone', 'anybody', 'nothing', 'everything', 'something', 'no one']);
+const GERUND_VERBS = new Set(['like', 'love', 'hate', 'enjoy', 'mind', 'finish', 'stop', 'avoid', 'keep', 'start', 'begin', 'consider', 'suggest', 'practise', 'practice', 'miss', 'imagine', 'quit', 'deny', 'admit', 'risk', 'recommend', 'prefer', 'need', 'dislike', 'go']);
+const stripS = (w) => w.replace(/ies$/, 'y').replace(/(sh|ch|x|ss|o|z)es$/, '$1').replace(/s$/, '');
+const isPPWord = (w) => /ed$/.test(w) || [...IRREGULAR.values()].some((v) => v.pp.includes(w));
+
+const straight = (s) => String(s || '').replace(/[’‘]/g, "'");
+
+function kindOf(pos, lower, base) {
   switch (pos) {
-    case '名詞':
-      if (pos1 === '代名詞') return 'pronoun';
-      if (pos1 === '形容動詞語幹') return 'na-adj';
-      if (pos1 === '数') return 'number';
-      if (pos1 === '固有名詞') return 'proper';
-      if (pos1 === '接尾') return 'suffix';
-      if (pos1 === '非自立') return 'nominalizer';
-      if (pos1 === '特殊') return 'auxiliary'; // そう (hearsay)
+    case 'NOUN':
       return 'noun';
-    case '動詞':
-      if (pos1 === '非自立') return 'aux-verb';
-      if (pos1 === '接尾') return 'verb-suffix';
+    case 'PROPN':
+      return 'proper';
+    case 'PRON':
+      return 'pronoun';
+    case 'NUM':
+      return 'number';
+    case 'VERB':
       return 'verb';
-    case '形容詞':
-      return pos1 === '自立' ? 'i-adj' : 'aux-adj';
-    case '副詞':
+    case 'AUX':
+      if (base === 'have' || base === 'be' || base === 'do') return 'aux';
+      return MODALS.has(lower) || ["'ll", 'wo', 'ca', "'d", 'sha'].includes(lower) ? 'modal' : 'aux';
+    case 'ADJ':
+      return 'adjective';
+    case 'ADV':
       return 'adverb';
-    case '連体詞':
-      return 'adnominal';
-    case '接続詞':
-      return 'conjunction';
-    case '助詞':
+    case 'DET':
+      return 'determiner';
+    case 'ADP':
+      return 'preposition';
+    case 'PART':
       return 'particle';
-    case '助動詞':
-      return 'auxiliary';
-    case '接頭詞':
-      return 'prefix';
-    case '感動詞':
+    case 'CCONJ':
+      return 'conjunction';
+    case 'SCONJ':
+      return 'subordinator';
+    case 'INTJ':
       return 'interjection';
-    case '記号':
+    case 'PUNCT':
+    case 'SYM':
       return 'symbol';
     default:
       return 'other';
   }
 }
 
-export function normalize(raw) {
-  return raw.map((k, i) => {
-    const surface = k.surface_form;
-    const pos = star(k.pos);
-    const pos1 = star(k.pos_detail_1);
-    const start = (k.word_position || 1) - 1;
-    return {
-      i,
-      surface,
-      base: star(k.basic_form) || surface,
-      reading: katakanaToHiragana(star(k.reading)) || katakanaToHiragana(surface),
-      pos,
-      pos1,
-      pos2: star(k.pos_detail_2),
-      pos3: star(k.pos_detail_3),
-      ctype: star(k.conjugated_type),
-      cform: star(k.conjugated_form),
-      start,
-      end: start + surface.length,
-      kind: kindOf(pos, pos1),
-      known: k.word_type !== 'UNKNOWN',
-    };
+const BE_FORMS = { am: 'pres', is: 'pres3', are: 'pres', "'m": 'pres', "'re": 'pres', was: 'past', were: 'past', been: 'pastpart', being: 'ing', be: 'base' };
+const HAVE_FORMS = { have: 'pres', has: 'pres3', had: 'past', having: 'ing', "'ve": 'pres' };
+const DO_FORMS = { do: 'pres', does: 'pres3', did: 'past', done: 'pastpart', doing: 'ing' };
+
+// The inflection of a verb from its spelling and lemma. Regular -ed forms (and
+// irregular verbs whose past and participle agree: sent, made) come back as 'ed';
+// verbgroup.js settles them from context.
+export function verbForm(lower, lemma) {
+  if (MODALS.has(lemma) || ['will', 'would', 'can', 'shall'].includes(lemma) && ["'ll", "'d", 'wo', 'ca', 'sha'].includes(lower)) return 'modal';
+  if (lemma === 'be') return BE_FORMS[lower] || (lower === "'s" ? 'pres3' : 'pres');
+  if (lemma === 'have') return HAVE_FORMS[lower] || (lower === "'s" ? 'pres3' : lower === "'d" ? 'past' : 'pres');
+  if (lemma === 'do') return DO_FORMS[lower] || 'pres';
+  // come, become, run: also the participle, which verbgroup.js sorts out after have.
+  if (lower === lemma) return 'base';
+  const irr = IRREGULAR.get(lemma);
+  if (irr) {
+    const past = irr.past.includes(lower);
+    const pp = irr.pp.includes(lower);
+    if (past && pp) return 'ed';
+    if (past) return 'past';
+    if (pp) return 'pastpart';
+  }
+  if (/ing$/.test(lower)) return 'ing';
+  if (/ed$/.test(lower)) return 'ed';
+  if (/s$/.test(lower)) return 'pres3';
+  return 'base';
+}
+
+function adjForm(lower, lemma) {
+  if (['more', 'less'].includes(lower)) return 'comparative';
+  if (['most', 'least'].includes(lower)) return 'superlative';
+  if (lower === lemma) return '';
+  if (['better', 'worse', 'more', 'less', 'further', 'farther'].includes(lower) || /er$/.test(lower)) return 'comparative';
+  if (['best', 'worst', 'most', 'least', 'furthest', 'farthest'].includes(lower) || /est$/.test(lower)) return 'superlative';
+  return '';
+}
+
+// Rough lemma for an -ing word the tagger missed (Swimming → swim).
+function ingLemma(lower) {
+  const stem = lower.replace(/ing$/, '');
+  if (/([bdgklmnprt])\1$/.test(stem) && !/(ll|ss)$/.test(stem)) return stem.slice(0, -1);
+  return stem;
+}
+
+// Corrections for a few systematic tagger slips. Mutates and returns the list.
+function fixTags(toks) {
+  const BE_AFTER = new Set(['am', 'is', 'are', 'was', 'were', 'been', 'being', "'m", "'re", "'s"]);
+  const skipAdv = (k) => {
+    while (toks[k] && ['not', "n't", 'never', 'just', 'already', 'ever', 'always', 'also', 'recently', 'finally', 'only', 'still'].includes(toks[k].lower)) k++;
+    return k;
+  };
+  toks.forEach((t, k) => {
+    const next = toks[skipAdv(k + 1)];
+    const prev = toks[k - 1];
+    if (ALWAYS_SCONJ.has(t.lower) && !(t.lower === 'because' && toks[k + 1]?.lower === 'of')) t.pos = 'SCONJ';
+    // being / been / is…: wink sometimes keeps the form as the lemma
+    if (['AUX', 'VERB'].includes(t.pos) && BE_FORMS[t.lower] && !["'s"].includes(t.lower)) t.base = 'be';
+    // having finished / has gone: have before a participle is the helper
+    if (t.base === 'have' && t.pos === 'VERB' && next && next.pos === 'VERB' && isPPWord(next.lower) && next.lower !== next.base) t.pos = 'AUX';
+    // Close the door.: a capitalised first word before a determiner or object pronoun
+    if (k === 0 && ['PROPN', 'NOUN', 'ADJ'].includes(t.pos) && toks[k + 1] && (toks[k + 1].pos === 'DET' || ['me', 'him', 'us', 'them', 'it'].includes(toks[k + 1].lower)) && toks[k + 1].pos !== 'PROPN') {
+      t.pos = 'VERB';
+      t.base = t.lower;
+    }
+    // Please close…: the word after an opening please is a verb
+    if (k === 1 && prev.lower === 'please' && ['ADJ', 'NOUN', 'PROPN'].includes(t.pos)) {
+      t.pos = 'VERB';
+      t.base = t.lower;
+    }
+    // love cooking / mind closing: an -ing noun right after a verb that takes -ing
+    if (t.pos === 'NOUN' && /ing$/.test(t.lower) && prev?.pos === 'VERB' && GERUND_VERBS.has(prev.base) && t.lower.length > 5) {
+      t.pos = 'VERB';
+      t.base = ingLemma(t.lower);
+    }
+    // Nobody likes being… / she runs: a noun straight after a subject pronoun
+    if (t.pos === 'NOUN' && prev && prev.pos === 'PRON' && SUBJECT_PRONOUNS.has(prev.lower) && (k === 1 || ['PUNCT', 'CCONJ', 'SCONJ'].includes(toks[k - 2]?.pos)) && toks[k + 1] && !['NOUN', 'PROPN'].includes(toks[k + 1].pos)) {
+      t.pos = 'VERB';
+      if (/s$/.test(t.lower) && prev.lower !== 'i' && prev.lower !== 'you' && prev.lower !== 'we' && prev.lower !== 'they') t.base = stripS(t.lower);
+    }
+    // will miss / had better hurry / can't swim: a noun right after a modal is a verb
+    const modalBefore = prev && (prev.lower === 'better' || prev.lower === 'rather' || (prev.pos === 'AUX' && MODALS.has(prev.base)) || (['not', "n't"].includes(prev.lower) && toks[k - 2]?.pos === 'AUX' && MODALS.has(toks[k - 2].base)));
+    if (['NOUN', 'ADJ'].includes(t.pos) && modalBefore && t.lower === t.base && !(t.pos === 'ADJ' && prev.base === 'be')) t.pos = 'VERB';
+    // people use them: a noun between a noun and an object pronoun is a verb
+    if (t.pos === 'NOUN' && prev && ['NOUN', 'PROPN', 'PRON'].includes(prev.pos) && ['me', 'him', 'us', 'them'].includes(toks[k + 1]?.lower)) t.pos = 'VERB';
+    // tells us that life was hard: "that" + noun + verb after a reporting verb opens a clause
+    if (t.lower === 'that' && t.pos === 'DET' && toks[k + 1]?.pos === 'NOUN' && ['AUX', 'VERB'].includes(toks[k + 2]?.pos) && prev && ((prev.pos === 'VERB' && REPORTING.has(prev.base)) || (prev.pos === 'PRON' && toks[k - 2]?.pos === 'VERB' && REPORTING.has(toks[k - 2].base)) || prev.pos === 'ADJ')) t.pos = 'SCONJ';
+    // had taken that job: "that" before a noun that isn't followed by a verb is a determiner
+    if (t.lower === 'that' && ['SCONJ', 'PRON'].includes(t.pos) && toks[k + 1]?.pos === 'NOUN' && !['AUX', 'VERB'].includes(toks[k + 2]?.pos)) t.pos = 'DET';
+    // He's been / she's got: 's is has, not is.
+    if (t.lower === "'s" && t.pos === 'AUX' && next && ['been', 'got', 'gotten'].includes(next.lower)) t.base = 'have';
+    // They'd been / I'd better / she'd gone: 'd is had, not would.
+    if (t.lower === "'d" && next && (next.lower === 'been' || next.lower === 'better' || (IRREGULAR.get(next.base)?.pp.includes(next.lower) && !IRREGULAR.get(next.base)?.past.includes(next.lower)))) t.base = 'have';
+    // gonna / wanna / gotta + verb
+    if (['gonna', 'wanna', 'gotta'].includes(t.lower)) {
+      t.pos = 'VERB';
+      t.base = { gonna: 'go', wanna: 'want', gotta: 'get' }[t.lower];
+      if (toks[k + 1] && ['NOUN', 'PROPN'].includes(toks[k + 1].pos)) toks[k + 1].pos = 'VERB';
+    }
+    // Swimming is fun: an -ing word opening the sentence, tagged as a name.
+    if (k === 0 && ['PROPN', 'NOUN'].includes(t.pos) && /ing$/.test(t.lower) && t.lower.length > 5 && toks[k + 1] && ['AUX', 'VERB'].includes(toks[k + 1].pos)) {
+      t.pos = 'VERB';
+      t.base = ingLemma(t.lower);
+    }
+    // who lives / which costs: a verb right after a relative pronoun, tagged as a noun
+    if (prev && ['who', 'which', 'that'].includes(prev.lower) && prev.pos === 'PRON' && t.pos === 'NOUN' && /s$/.test(t.lower)) {
+      t.pos = 'VERB';
+      t.base = t.lower.replace(/ies$/, 'y').replace(/(sh|ch|x|ss|o)es$/, '$1').replace(/s$/, '');
+    }
+    // made me laugh / let them go: object pronoun + bare verb, tagged as a noun
+    const prev2 = toks[k - 2];
+    if (prev2 && prev2.pos === 'VERB' && ['make', 'let', 'help', 'have', 'watch', 'see', 'hear'].includes(prev2.base) && ['me', 'him', 'her', 'us', 'them', 'you', 'it'].includes(prev?.lower) && t.pos === 'NOUN' && t.lower === t.base && (!toks[k + 1] || ['PUNCT', 'ADP', 'ADV', 'DET', 'CCONJ'].includes(toks[k + 1].pos))) t.pos = 'VERB';
+    // is fun / was nice tagged as a verb: a bare verb right after a form of be is not
+    // grammatical, so it's a complement.
+    if (t.pos === 'VERB' && prev && prev.pos === 'AUX' && BE_AFTER.has(prev.lower) && prev.base === 'be' && t.lower === t.base && !/(ing|ed)$/.test(t.lower)) t.pos = 'ADJ';
   });
+  return toks;
 }
 
-// --- Furigana -------------------------------------------------------------------
-
-const HAN = /[\p{Script=Han}々〆ヶ]/u;
-export const hasKanji = (s) => HAN.test(s);
-
-// Split a word into ruby parts: 食べさせ / たべさせ → [{text:'食', rt:'た'}, {text:'べさせ'}].
-// Kana in the surface anchors the alignment; if it can't be aligned, the whole word
-// gets the reading.
-export function rubyParts(surface, reading) {
-  if (!hasKanji(surface) || !reading) return [{ text: surface }];
-  const runs = [];
-  for (const ch of surface) {
-    const isHan = HAN.test(ch);
-    const last = runs[runs.length - 1];
-    if (last && last.han === isHan) last.text += ch;
-    else runs.push({ text: ch, han: isHan });
+// Raw tokens of one sentence (wink-reader.js) → Avalon tokens. Offsets are into the
+// sentence text: each token is found from where the previous one ended.
+export function normalize(raw, text = '') {
+  let cursor = 0;
+  const toks = raw.map((r, i) => {
+    const surface = r.v;
+    let start = text.indexOf(surface, cursor);
+    if (start < 0 || start - cursor > 4) start = cursor; // not found nearby: keep going
+    const space = i > 0 && start > cursor && /\s/.test(text.slice(cursor, start));
+    const end = start + surface.length;
+    cursor = end;
+    const lower = straight(surface).toLowerCase();
+    return { i, surface, lower, base: straight(r.lemma || surface).toLowerCase(), pos: r.pos, start, end, space, ent: r.ent || '' };
+  });
+  fixTags(toks);
+  for (const t of toks) {
+    t.kind = kindOf(t.pos, t.lower, t.base);
+    if (t.lower === "'s" && t.pos === 'PART') t.kind = 'particle';
+    if (['VERB', 'AUX'].includes(t.pos)) t.form = verbForm(t.lower, t.base);
+    else if (['ADJ', 'ADV'].includes(t.pos)) t.form = adjForm(t.lower, t.base);
+    else if (t.pos === 'NOUN') t.form = t.lower !== t.base && /s$/.test(t.lower) ? 'plural' : '';
+    else if (t.kind === 'particle' && t.lower === "'s") t.form = 'possessive';
+    else t.form = '';
   }
-  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp('^' + runs.map((r) => (r.han ? '(.+?)' : `(${esc(katakanaToHiragana(r.text))})`)).join('') + '$');
-  const m = katakanaToHiragana(reading).match(re);
-  if (!m) return [{ text: surface, rt: reading }];
-  return runs.map((r, k) => (r.han ? { text: r.text, rt: m[k + 1] } : { text: r.text }));
+  return toks;
 }
 
-// --- Sentences --------------------------------------------------------------------
+// The sentence as written, rebuilt from tokens (spaces where the text had them).
+export const joinTokens = (toks) => toks.map((t, k) => (k && t.space ? ' ' : '') + t.surface).join('');
 
-// Split text into sentences, keeping the closing punctuation (and closing brackets)
-// with the sentence. Offsets are into the original text.
-export function splitSentences(text) {
-  const out = [];
-  const re = /[^。！？!?\n]+(?:[。！？!?]+[」』）)]*)?|[。！？!?]+/g;
-  let m;
-  while ((m = re.exec(text))) {
-    const s = m[0];
-    const lead = s.length - s.trimStart().length;
-    const body = s.trim();
-    if (body) out.push({ text: body, offset: m.index + lead });
-  }
-  return out;
-}
+// Should the word show its base form above it (the English counterpart of furigana)?
+export const showsBase = (t) => ['VERB', 'AUX', 'NOUN', 'ADJ', 'ADV'].includes(t.pos) && t.base && t.base !== t.lower && !["'s", "'re", "'m", "'ve", "'d", "'ll", "n't", 'ca', 'wo'].includes(t.lower);

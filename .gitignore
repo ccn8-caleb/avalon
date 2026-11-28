@@ -1,9 +1,5 @@
-# Built or downloaded at deploy time (see .github/workflows/static.yml):
-#   go run ./tools/reibun kuromoji fetch          tokenizer dictionary (~18 MB)
-#   go run ./tools/reibun dict build <jmdict> …   JMdict shards
-site/kuromoji/
-site/dict/
-# Tatoeba exports and candidates for the sentence bank (go run ./tools/reibun tatoeba build)
-cache/
+# Scratch output from tools/wink/bundle.sh runs in a temp dir; nothing here is built
+# at deploy time except the stamp (tools/stamp-deploy.sh), which runs on a copy.
+node_modules/
 
 .DS_Store

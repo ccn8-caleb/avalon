@@ -1,24 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Avalon</title>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0d9488"/>
-      <stop offset="0.55" stop-color="#2563eb"/>
-      <stop offset="1" stop-color="#4f46e5"/>
+    <linearGradient id="z-av" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed" />
+      <stop offset="1" stop-color="#4c1d95" />
+    </linearGradient>
+    <radialGradient id="z-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="z-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde68a" />
+      <stop offset="1" stop-color="#f59e0b" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
-  <!-- a sentence split into chunks: word blocks with role underlines -->
-  <g fill="#ffffff">
-    <rect x="10" y="17" width="14" height="10" rx="3"/>
-    <rect x="27" y="17" width="9" height="10" rx="3" fill-opacity="0.7"/>
-    <rect x="39" y="17" width="15" height="10" rx="3"/>
-    <rect x="10" y="36" width="20" height="10" rx="3"/>
-    <rect x="33" y="36" width="21" height="10" rx="3" fill-opacity="0.85"/>
-  </g>
-  <g stroke-width="3" stroke-linecap="round">
-    <path d="M10 31.5h26" stroke="#fde68a"/>
-    <path d="M39 31.5h15" stroke="#fca5a5"/>
-    <path d="M10 50.5h20" stroke="#99f6e4"/>
-    <path d="M33 50.5h21" stroke="#ffffff"/>
-  </g>
+  <rect width="64" height="64" rx="14" fill="url(#z-av)" />
+  <circle cx="32" cy="19" r="15" fill="url(#z-glow)" />
+  <path d="M8 58.5h12M44 58.5h12" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.35" />
+  <path d="M29.4 21H32V37.5H29.4Z" fill="#ffffff" />
+  <path d="M32 21H34.6V37.5H32Z" fill="#ddd6fe" />
+  <path d="M32 23v12" stroke="#7c3aed" stroke-width="0.9" stroke-linecap="round" opacity="0.55" />
+  <path d="M21.5 20.5Q32 15.6 42.5 20.5" fill="none" stroke="url(#z-gold)" stroke-width="3.4" stroke-linecap="round" />
+  <circle cx="21.2" cy="20.8" r="1.9" fill="#fcd34d" />
+  <circle cx="42.8" cy="20.8" r="1.9" fill="#fcd34d" />
+  <path d="M32 16.3l2.3 2.3-2.3 2.3-2.3-2.3z" fill="#f59e0b" />
+  <rect x="30.4" y="10.2" width="3.2" height="6.4" rx="1.2" fill="#ffffff" />
+  <path d="M30.4 12l3.2 1.2M30.4 14.4l3.2 1.2" stroke="#7c3aed" stroke-width="0.8" opacity="0.6" />
+  <circle cx="32" cy="7.8" r="2.8" fill="url(#z-gold)" />
+  <circle cx="32" cy="7.8" r="1.1" fill="#7c3aed" />
+  <path d="M10 55L13.5 42.5L20.5 37.5L30 35.8L41 36.8L48.5 40.5L54 55Z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+  <path d="M41 36.8L48.5 40.5L54 55H43.5L44.5 44Z" fill="#ddd6fe" />
+  <path d="M20.5 37.5L24 44M44.5 44L43.5 55" stroke="#c4b5fd" stroke-width="1.1" stroke-linecap="round" />
+  <path d="M29.4 36.2h5.2v2.3h-5.2z" fill="#5b21b6" opacity="0.55" />
+  <path d="M29.6 38.6l-2.4 2.6M34.4 38.6l1.8 2.2" stroke="#7c3aed" stroke-width="0.9" stroke-linecap="round" opacity="0.5" />
+  <path d="M18.5 47h3M23.5 47h1.5M27 47h4M33 47h2M37 47h3.5M42.5 47h1.5" stroke="#6d28d9" stroke-width="1.6" stroke-linecap="round" opacity="0.5" />
+  <path d="M22.5 51h4M28.5 51h2M32.5 51h5M39.5 51h1.5" stroke="#6d28d9" stroke-width="1.6" stroke-linecap="round" opacity="0.35" />
 </svg>
