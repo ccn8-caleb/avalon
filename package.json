@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "No dependencies: this only tells Node that the .js files under site/ are ES modules."
+}

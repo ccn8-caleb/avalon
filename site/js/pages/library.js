@@ -18,7 +18,7 @@ const dateText = (ms) => new Date(ms).toLocaleDateString(t('ja-JP', 'en-US'), { 
 function render() {
   const all = store.sentences;
   const q = fold(search.value.trim());
-  const shown = q ? all.filter((s) => [s.ja, s.en, s.note].some((f) => fold(f).includes(q))) : all;
+  const shown = q ? all.filter((s) => [s.text, s.tr, s.note].some((f) => fold(f).includes(q))) : all;
   $('lib-count').textContent = t(`${all.length} 件`, `${all.length} sentence${all.length === 1 ? '' : 's'}`);
   if (!all.length) {
     list.innerHTML = `<div class="card empty-state">${icon('library')}
@@ -33,13 +33,13 @@ function render() {
   list.innerHTML = shown
     .map(
       (s) => `<article class="card lib-item" data-id="${esc(s.id)}">
-        <a class="lib-ja" href="${breakdownUrl(s.ja)}" lang="ja">${esc(s.ja)}</a>
+        <a class="lib-ja" href="${breakdownUrl(s.text)}" lang="en">${esc(s.text)}</a>
         <div class="lib-fields">
-          <input class="field-input" data-field="en" value="${esc(s.en)}" placeholder="${esc(t('訳（任意）', 'Translation (optional)'))}" aria-label="${esc(t('訳', 'Translation'))}">
+          <input class="field-input" data-field="tr" value="${esc(s.tr)}" placeholder="${esc(t('訳（任意）', 'Translation (optional)'))}" aria-label="${esc(t('訳', 'Translation'))}">
           <input class="field-input" data-field="note" value="${esc(s.note)}" placeholder="${esc(t('メモ（任意）', 'Note (optional)'))}" aria-label="${esc(t('メモ', 'Note'))}">
         </div>
         <div class="lib-actions">
-          <a class="tb-btn small" href="${breakdownUrl(s.ja)}">${icon('breakdown')}${esc(t('分析', 'Break down'))}</a>
+          <a class="tb-btn small" href="${breakdownUrl(s.text)}">${icon('breakdown')}${esc(t('分析', 'Break down'))}</a>
           <span class="spacer"></span>
           <span class="lib-date">${esc(dateText(s.added))}</span>
           <button type="button" class="icon-btn small" data-delete aria-label="${esc(t('削除', 'Delete'))}" data-tip-ja="削除" data-tip-en="Delete">${icon('delete')}</button>

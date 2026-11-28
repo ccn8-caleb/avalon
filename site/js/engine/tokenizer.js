@@ -1,10 +1,10 @@
-// Browser tokenizer: kuromoji.js in a Web Worker, started on first use.
+// Browser tokenizer: wink-nlp in a Web Worker, started on first use.
 //
-//   await tokenize('今日は雨です。')   → raw kuromoji tokens
-//   onTokenizerState(fn)              → fn('loading' | 'ready' | 'error', detail)
+//   await tokenize('It is raining. I stayed in.')  → [{ text, offset, tokens }] per sentence
+//   onTokenizerState(fn)                          → fn('loading' | 'ready' | 'error', detail)
 //
-// The first load downloads the IPADIC dictionary (about 18 MB, once; the service
-// worker keeps it for offline use), so pages show a loading state until 'ready'.
+// The first load downloads the language model (about 1 MB compressed, once; the
+// service worker keeps it for offline use), so pages show a loading state until 'ready'.
 
 import { BUILD } from '../core/version.js';
 import { analyzeText } from './analyze.js';
@@ -32,7 +32,7 @@ export function onTokenizerState(fn) {
 function start() {
   if (worker) return;
   setState('loading');
-  worker = new Worker(new URL(`./tokenizer-worker.js?v=${BUILD}`, import.meta.url));
+  worker = new Worker(new URL(`./tokenizer-worker.js?v=${BUILD}`, import.meta.url), { type: 'module' });
   worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'ready') setState('ready');
@@ -42,7 +42,7 @@ function start() {
       pending.delete(msg.id);
       if (!p) return;
       if (msg.error) p.reject(new Error(msg.error));
-      else p.resolve(msg.tokens);
+      else p.resolve(msg.sentences);
     }
   };
   worker.onerror = (e) => {

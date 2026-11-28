@@ -1,103 +1,100 @@
-# 例文 Reibun
+# Avalon 
+English analyzer built from 例文 Reibun
 
-An in-browser, zero-backend toolkit for **breaking Japanese sentences down**: words,
-phrases, what each phrase is doing, conjugations and grammar patterns. A sister app
-to [Kanji Nexus](https://kanjinexus.concatn8.com/) with the same look and shell.
+An in-browser, zero-backend toolkit for **breaking English sentences down**: words,
+phrases, what each phrase is doing, verb forms and grammar patterns. It does for
+English what [例文 Reibun](https://reibun.concatn8.com/) does for Japanese, with the same
+look and shell, and a sister app to [Kanji Nexus](https://kanjinexus.concatn8.com/).
+The interface is English by default and switches to Japanese, with every grammar
+point explained in both.
 
 Everything runs client-side from static files. There are no accounts and no server.
 
-Live at **https://reibun.concatn8.com/** (deployed from `master`).
-
 | Page | Purpose |
 | :--- | :--- |
-| **Breakdown** (`index.html`) | Paste text. Each sentence is split into phrases (文節) with furigana, word-class colours and phrase roles, plus the sentence skeleton, connection threads (what attaches to what), the grammar patterns it uses, and for several sentences a logic-flow chart of the argument (cause → example → conclusion…). Tap anything for the inspector: conjugation chain, dictionary entry, grammar notes. `index.html?s=<text>` deep-links a sentence. |
-| **Reading** (`highlight.html`) | Read a passage with pens (topic/subject, predicate, connector, key point) and check your marks against Reibun's analysis, then answer questions: hand-written ones for the sample passages and a logic question for every sentence opening with a linking word (on any passage). Tap the sentence that proves each answer; both are graded (`engine/reading.js`). |
-| **★ Drill** (`drill.html`) | JLPT-style word ordering: four shuffled pieces, one blank marked ★. Pick the ★ piece, or order all four. Questions come from drill sentences (by level), about 2,800 Tatoeba sentences by native speakers (by level, with English), your Library, or the sample passages (`engine/star.js` builds them; the ★ only goes where every valid word order agrees). |
-| **Grammar** (`grammar.html`) | The pattern catalog (about 490 JLPT points, N5–N1, plus about 50 connectives such as しかし and したがって), filterable by level, grammar group and logic function (cause, contrast, example, conclusion…), and searchable, each with an example that opens in Breakdown. `grammar.html#te-iru` links to one pattern. |
+| **Breakdown** (`index.html`) | Paste text. Each sentence is split into phrases (noun, verb, prepositional…) with base forms above inflected words (*written* → write), word-class colours and phrase roles, plus the sentence skeleton, connection threads (what attaches to what), the grammar patterns it uses, and for several sentences a logic-flow chart of the argument (cause → example → conclusion…). Tap anything for the inspector: the verb group step by step (*would* + *have been* + *eaten*), the tense name, irregular forms and dictionary links. `index.html?s=<text>` deep-links a sentence. |
+| **Grammar** (`grammar.html`) | The pattern catalog (CEFR A1–C2, plus connectives such as *however* and *therefore*), filterable by level, grammar group and logic function, and searchable, each with an example that opens in Breakdown. `grammar.html#present-perfect` links to one pattern. |
 | **Library** (`library.html`) | Sentences you saved, with a translation and note. |
+
+Reading and the ★ word-ordering drill from Reibun are planned, ported to English.
 
 ## How the analysis works
 
-`site/js/engine/` is a small pipeline with no DOM dependencies:
+`site/js/engine/` is a small pipeline with no DOM dependencies, stage for stage the
+English counterpart of Reibun's:
 
-1. **Tokens** (`tokens.js`): [kuromoji.js](https://github.com/takuyaa/kuromoji.js)
-   with IPADIC, running in a Web Worker (`tokenizer.js`, `tokenizer-worker.js`).
-2. **Bunsetsu** (`bunsetsu.js`): one content word plus the particles and helpers
-   attached to it, using the usual IPADIC chunking rules.
-3. **Roles & attachment** (`roles.js`): each phrase's role from its closing particle
-   or its form, and which phrase it attaches to. Noun modifiers attach to the next
-   noun; arguments attach to the next predicate; は reaches the main predicate.
-   This is a teaching heuristic, not a full parser: ambiguous sentences get the most
-   common reading.
-4. **Conjugation** (`conjugation.js`): the stack of auxiliaries on each verb or
-   adjective, in order.
-5. **Patterns** (`patterns.js`): the matcher. The catalog is in `grammar/n5.js` …
-   `grammar/n1.js`, one file per JLPT level: each grammar point is a sequence of token
-   tests (or a phrase matched however the tokenizer split it) with an example
-   sentence. There is no official JLPT grammar list, so levels follow the common
-   study lists. `grammar/connectives.js` holds connectives outside the JLPT lists,
+1. **Tokens** (`tokens.js`): [wink-nlp](https://winkjs.org/wink-nlp/) with its English
+   web model, running in a Web Worker (`tokenizer.js`, `tokenizer-worker.js`,
+   `wink-reader.js`). wink gives sentences, Universal Dependencies tags and lemmas;
+   Avalon adds each word's inflection (past, past participle, -ing, plural,
+   comparative…) using an irregular-verb table (`lexicon.js`), and corrects a few
+   systematic tagging slips.
+2. **Phrases** (`phrases.js`): noun, prepositional, verb, adjective and adverb
+   phrases, plus linking and relative words. A prepositional phrase keeps its
+   preposition the way a Japanese phrase keeps its particle; a verb phrase is the
+   whole verb group (*had never seen*, *is going to leave*).
+3. **Roles & attachment** (`roles.js`): Japanese marks roles with particles, English
+   mostly with word order. So the noun phrase before a verb group is its subject,
+   the ones after are objects or complements (*give [me] [a book]*, *call [him]
+   [Bob]*), and prepositions give place, time, agent and so on. Clauses are found from
+   the word that opens them: relative clauses attach to their noun (even without
+   *who* / *that*: *the house [I live in]*), content clauses to the verb of saying or
+   thinking, linked clauses (*because*, *if*, *when*) to the main verb. It's a teaching
+   heuristic, not a full parser: ambiguous sentences get the most common reading.
+4. **Verb groups** (`verbgroup.js`): what is stacked on each verb, left to right
+   (modal, perfect, progressive, passive, negation, semi-modals such as *going to*,
+   *have to*, *used to*), and the traditional tense name.
+5. **Patterns** (`patterns.js`): the matcher. The catalog is in `grammar/a1.js` …
+   `grammar/c2.js`, one file per CEFR level. A grammar point is a sequence of token
+   tests, a test on verb groups (tenses, modals, voice), or a test on a linked clause
+   and its main clause (conditionals, relative clauses, reported speech), with an
+   example sentence. There is no single official grammar list per level, so levels
+   follow the common ESL syllabuses. `grammar/connectives.js` holds linking words,
    and `grammar/logic.js` tags patterns with their logic function.
 6. **Discourse** (`discourse.js`): `logicFlow()` lists the logic functions a text uses;
-   `paragraphChart()` gives each sentence's opening link and inner links for the chart.
-   `threads.js` lays out the connection-thread lines.
-
-### Sentence bank (Tatoeba)
-
-`site/data/bank/n5.json` … `n1.json` hold example sentences from
-[Tatoeba](https://tatoeba.org), licensed [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/):
-each item keeps its Tatoeba id (`t`), author (`by`), English translation (`en`) and
-grammar point (`p`). To refresh it from the weekly exports:
-
-```bash
-go run ./tools/reibun tatoeba build     # downloads into cache/ (git-ignored), then runs tools/bank/build.mjs
-```
-
-The tests check that every bank sentence still makes a question for its grammar point,
-so a matcher change that breaks entries fails CI until the bank is rebuilt.
+   `paragraphChart()` gives each sentence's opening link and inner links for the
+   chart. `threads.js` lays out the connection-thread lines.
 
 ### Adding a grammar pattern
 
-Add an entry to the level's file in `site/js/engine/grammar/` with an example
-sentence (`ex`); the step syntax is described at the top of `patterns.js`. Then run
-the tests: every pattern must match its own example, and every starter sentence
-(`site/data/samples.json`) must still show the patterns in its `focus`.
+Add an entry to the level's file in `site/js/engine/grammar/` with an example sentence
+(`ex`); the syntax is described at the top of `patterns.js`. Then run the tests: every
+pattern must match its own example, every starter sentence (`site/data/samples.json`)
+must still show the patterns in its `focus`, and the `NOT` table guards against
+false positives.
 
 ```bash
-go run ./tools/reibun kuromoji fetch   # once: tokenizer dictionary for tests
 node --test tests/*.test.mjs
 ```
 
 ## Running it
 
-The pages use ES modules and a Web Worker, so serve them over HTTP:
+The pages use ES modules and a module Web Worker, so serve them over HTTP:
 
 ```bash
-go run ./tools/reibun kuromoji fetch          # tokenizer dictionary → site/kuromoji/dict
-python3 -m http.server -d site 8000           # or: docker compose up -d (port 8889)
+python3 -m http.server -d site 8000           # or: docker compose up -d (port 8890)
 ```
 
-**Dictionary lookups** (optional locally) use the same JMdict shards as Kanji Nexus.
-Download a `jmdict-eng-*.json.tgz` from
-[jmdict-simplified](https://github.com/scriptin/jmdict-simplified/releases), extract it,
-then run `go run ./tools/reibun dict build <jmdict-eng.json> site/dict`. Without it, the
-inspector just says there's no dictionary data.
+Nothing needs downloading: the language model is vendored in
+`site/js/vendor/wink.js` (3.6 MB, about 1 MB compressed). To change its pinned
+version, edit and run `tools/wink/bundle.sh` (needs npm).
 
-Both downloads are git-ignored. CI fetches them at deploy time.
-
-## Tooling (`tools/reibun`, Go, no dependencies)
+## Tooling (`tools/avalon`, Go, no dependencies)
 
 ```
-reibun lint [file]                         check site/data/samples.json
-reibun kuromoji fetch [out-dir]            download the pinned, checksummed tokenizer dictionary
-reibun dict build <jmdict.json> <out-dir>  JMdict shards for lookups
+avalon lint [file]    check site/data/samples.json
 ```
 
 ## Releases
 
 Branches: feature → `development` (checks only) → `master` (deploys `site/` to GitHub
-Pages via `.github/workflows/static.yml`, served at reibun.concatn8.com behind
-Cloudflare). Check what's live with `curl -s https://reibun.concatn8.com/ | grep app-version`. Every release bumps the patch number in
-`site/js/core/version.js` and needs a matching `CHANGELOG.md` entry.
+Pages via `.github/workflows/static.yml`). Check what's live with
+`curl -s https://avalon.concatn8.com/ | grep app-version`. Every release bumps the
+patch number in `site/js/core/version.js` and needs a matching `CHANGELOG.md` entry.
+
+This repository is a fork of [ccn8-caleb/reibun](https://github.com/ccn8-caleb/reibun);
+locally, Reibun is the `upstream` remote, so shared fixes (the page shell, the service
+worker, the deploy stamp) can be merged across.
 
 ## Your data
 
@@ -106,11 +103,7 @@ download or load a `.json` backup, or to erase everything.
 
 ## Credits
 
-- Morphological analysis: [kuromoji.js](https://github.com/takuyaa/kuromoji.js)
-  (Apache-2.0) with IPADIC. See `site/js/vendor/kuromoji-LICENSE.txt` and
-  `kuromoji-NOTICE.md`. The vendored build carries one local patch, marked
-  `[reibun patch]`.
-- Dictionary: [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project),
-  property of the EDRDG, used under its [licence](https://www.edrdg.org/edrdg/licence.html)
-  (CC BY-SA 4.0).
+- Language analysis: [wink-nlp](https://github.com/winkjs/wink-nlp) and
+  wink-eng-lite-web-model (MIT, GRAYPE Systems). See `site/js/vendor/wink-LICENSE.txt`.
+- Built from [例文 Reibun](https://github.com/ccn8-caleb/reibun).
 - Fonts and icons: [Inter](https://rsms.me/inter/) (OFL) and [Lucide](https://lucide.dev) (ISC).

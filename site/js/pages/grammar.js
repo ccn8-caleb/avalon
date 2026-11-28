@@ -25,7 +25,7 @@ const spans = new Map(); // pattern id → [start, end] character offsets in its
 function exampleHtml(p) {
   const span = spans.get(p.id);
   const text = span ? `${esc(p.ex.slice(0, span[0]))}<mark>${esc(p.ex.slice(span[0], span[1]))}</mark>${esc(p.ex.slice(span[1]))}` : esc(p.ex);
-  return `<a class="gr-example" href="index.html?s=${encodeURIComponent(p.ex)}" lang="ja" data-tip-ja="文の分析で開く" data-tip-en="Open in Breakdown"><span>${text}</span>${icon('arrowRight')}</a>`;
+  return `<a class="gr-example" href="index.html?s=${encodeURIComponent(p.ex)}" lang="en" data-tip-ja="文の分析で開く" data-tip-en="Open in Breakdown"><span>${text}</span>${icon('arrowRight')}</a>`;
 }
 
 function matches(p, q) {
@@ -41,7 +41,7 @@ function render() {
   const chip = (set, key, id, text, title = '') =>
     `<button type="button" class="chip${set.has(id) ? ' active' : ''}" data-${key}="${id}" aria-pressed="${set.has(id)}"${title ? ` title="${esc(title)}"` : ''}>${text}</button>`;
   $('gr-levels').innerHTML = LEVELS.filter((l) => PATTERNS.some((p) => p.level === l))
-    .map((l) => chip(levels, 'level', l, l === 'extra' ? esc(t('JLPT外', 'Other')) : l))
+    .map((l) => chip(levels, 'level', l, l === 'extra' ? esc(t('つなぎ語', 'Linking')) : l))
     .join('');
   summaries();
   const q = fold(search.value.trim());
@@ -53,7 +53,7 @@ function render() {
       <div class="gr-grid">${items
         .map(
           (p) => `<article class="card gr-card" id="${p.id}">
-            <div class="gr-card-head"><span class="gr-label" lang="ja">${esc(p.label)}</span>${levelBadge(p.level)}${logicBadge(p)}</div>
+            <div class="gr-card-head"><span class="gr-label" lang="en">${esc(p.label)}</span>${levelBadge(p.level)}${logicBadge(p)}</div>
             <div class="gr-meaning">${esc(t(p.ja, p.en))}</div>
             <div class="gr-meaning-alt">${esc(t(p.en, p.ja))}</div>
             ${exampleHtml(p)}
@@ -153,7 +153,7 @@ onTokenizerState((state) => {
 
 buildPanels();
 render();
-// Deep link to a pattern (#te-iru): render first, then scroll.
+// Deep link to a pattern (#present-perfect): render first, then scroll.
 if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 
 // Highlight each example's matched span.
