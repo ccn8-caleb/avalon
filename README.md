@@ -92,9 +92,9 @@ Pages via `.github/workflows/static.yml`). Check what's live with
 `curl -s https://avalon.concatn8.com/ | grep app-version`. Every release bumps the
 patch number in `site/js/core/version.js` and needs a matching `CHANGELOG.md` entry.
 
-This repository is a fork of [ccn8-caleb/reibun](https://github.com/ccn8-caleb/reibun);
-locally, Reibun is the `upstream` remote, so shared fixes (the page shell, the service
-worker, the deploy stamp) can be merged across.
+Avalon started as a copy of [ccn8-caleb/reibun](https://github.com/ccn8-caleb/reibun)
+and keeps its history; locally, Reibun is the `upstream` remote, so shared fixes (the
+page shell, the service worker, the deploy stamp) can be merged across.
 
 ## Your data
 

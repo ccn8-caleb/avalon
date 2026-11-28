@@ -6,7 +6,7 @@ GitHub ccn8-caleb/reibun). Static, no-build app (vanilla ES modules in `site/`).
 shared pieces (hub, prefs, ui, icons, sw.js, stamp-deploy.sh), check whether the same
 change belongs in Reibun and Kanji Nexus too.
 
-- Git: `origin` is the fork (concatn8-org/avalon), `upstream` is Reibun (push disabled).
+- Git: `origin` is ccn8-caleb/avalon (a standalone repo that keeps Reibun's history), `upstream` is Reibun (push disabled).
   Never push Avalon work to Reibun.
 - Engine (`site/js/engine/`) is pure and tested under Node with the real language model
   (the vendored `site/js/vendor/wink.js`): `node --test tests/*.test.mjs`. No downloads.

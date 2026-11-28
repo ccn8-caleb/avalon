@@ -10,7 +10,7 @@ export const APP_VERSION = '0.1.0';
 export const BUILD = 'dev';
 export const BUILD_DATE = '';
 
-export const CHANGELOG_URL = 'https://github.com/concatn8-org/avalon/blob/master/CHANGELOG.md';
+export const CHANGELOG_URL = 'https://github.com/ccn8-caleb/avalon/blob/master/CHANGELOG.md';
 
 // "v0.1.0 · build e9a6960 · 2026-11-28" (or "v0.1.0 · dev build")
 export function versionLabel() {
