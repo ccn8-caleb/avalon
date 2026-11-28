@@ -4,187 +4,61 @@ Versions follow [semver](https://semver.org/). The version lives in
 `site/js/core/version.js`; every release needs an entry here (CI checks it). Each
 deploy also carries a build id (commit hash), shown next to the version in the app.
 
-**Numbering (from 0.2.0):** every release bumps the patch number (0.2.1, 0.2.2, …,
-0.2.15 is fine). The minor number only moves for a milestone called out on purpose.
+**Numbering:** every release bumps the patch number (0.1.1, 0.1.2, …). The minor
+number only moves for a milestone called out on purpose.
 
-## [0.2.7] — 2026-11-27 — Reading questions in English
+Avalon is a fork of [例文 Reibun](https://github.com/ccn8-caleb/reibun) at 0.2.7; Reibun's
+own history is in its repository and in this repository's git history.
 
-### Fixed
-- **Reading questions in English mode:** the passage questions and their options
-  were shown only in Japanese. They still are (reading them is part of the
-  practice), but in English mode each question and option now has its English
-  translation underneath. A test makes sure every passage question has one.
+## [0.1.0] — 2026-11-28 — English analyzer
 
-## [0.2.6] — 2026-11-27 — Every grammar point in the ★ drill
+The first Avalon release: Reibun's sentence breakdown, rebuilt for English.
+
+### Added
+
+- **Language model:** [wink-nlp](https://winkjs.org/wink-nlp/) with its English web
+  model (MIT), vendored as one ES module (`site/js/vendor/wink.js`, about 1 MB
+  compressed) and run in a module Web Worker. It replaces kuromoji and its 18 MB
+  dictionary. `tools/wink/bundle.sh` rebuilds the bundle from pinned versions.
+- **Engine** (`site/js/engine/`), the English counterpart of each Reibun stage:
+  - `tokens.js`: words with lemma, part of speech and inflection (past, past
+    participle, -ing, 3rd-person -s, plural, comparative…), plus fixes for the
+    tagger's systematic slips (He's been → has; Swimming is…; gonna).
+  - `phrases.js`: noun, prepositional, verb, adjective and adverb phrases, plus
+    linking and relative words. Prepositional phrases carry their preposition the
+    way a Japanese phrase carries its particle.
+  - `roles.js`: subject, object, indirect object, complement, place, time, agent…
+    from word order and prepositions, and clause structure: relative clauses
+    (including ones without who/that), content clauses (I think [he left]), linked
+    clauses (because, if, when…), questions with inverted helpers, imperatives,
+    there is, coordination, infinitives and -ing forms.
+  - `verbgroup.js` (replaces conjugation chains): the stack on each verb, read left
+    to right (modal, perfect, progressive, passive, negation, semi-modals such as
+    going to, have to, used to), the traditional tense name, and the principal parts
+    of irregular verbs.
+  - Grammar catalog in CEFR levels A1–C2 (`grammar/a1.js` … `c2.js`), with
+    connectives (however, therefore…) tagged by logic function. Patterns can now test
+    a verb group (`vg:`) or a linked clause with its main clause (`clause:`), which is
+    how tenses, conditionals, relative clauses and reported speech are matched.
+- **Breakdown:** base forms shown above inflected words (written → write), the way
+  Reibun shows furigana. The inspector shows the verb group step by step, with the
+  tense name, and links to Cambridge, Wiktionary and Weblio 英和.
+- Sentence types (statement, question, imperative, exclamation) replace
+  polite/plain.
+- Starter sentences in English with Japanese translations.
+- **Emblem,** part of a shared look across the concatn8 language tools: the sword in
+  the stone, with an engraved inscription and a gold hilt, on a royal-purple tile.
+  `icon.svg` is the detailed version (app icons); `favicon.svg` is a simplified cut for
+  the browser tab and the header badge. PNG icons regenerated.
 
 ### Changed
-- **★ drill sentences rewritten:** 231 of the hand-written drill sentences were
-  ones where the pieces could go in more than one order, so the drill skipped
-  their grammar points. Every one of them now makes a ★ question with one right
-  answer: the grammar point sits among pieces that can't move (verb chains,
-  relative clauses, 〜の phrases), with context before and after the blanks. All
-  of N5–N1 can now be drilled from the built-in sentences, including the 97 points
-  the Tatoeba bank has no sentence for.
 
-### Fixed
-- **Sentence structure:** 本なので and 静かなのに are read as linked clauses, not
-  nouns; 違いない and しょうがない as predicates; 買ったばかりの and 駅までの
-  as modifiers of the next noun; 引き受けた上は, 手伝ったものを and 言われようが
-  as linked clauses; 値段は in 値段はともかく belongs to ともかく, not the main
-  verb; and a subject can sit inside an adjective's relative clause (値段が安い店).
-- **Grammar matching:** 降るそうなので is hearsay (IPADIC tags it like 降りそう);
-  〜一方なので, 〜ばかりなので, 〜ということなので / ということだった, and
-  〜ものの before a number (取ったものの一度も) are recognised.
-- **★ pieces** never start with a stray っ (IPADIC splits 分かりっこない oddly).
+- English is the default interface language; 日本語 is still one tap away.
+- Library entries are `{ text, tr, note }` (sentence, translation, note), and
+  backups are marked `"app": "avalon"`.
 
-## [0.2.5] — 2026-11-27 — Reading comprehension
+### Removed (for now)
 
-### Added
-- **Reading questions** on the Highlighter page, now called **読解** (Reading):
-  - Eight sample passages from N5 to N1, each with two JLPT-style questions (what a
-    phrase means, the writer's reason, the main point).
-  - On any passage, including your own, a **logic question** for every sentence
-    that opens with a linking word: what does it do relative to the sentence
-    before (contrast, cause, rephrasing, result…)? The wrong options are the
-    functions most easily confused with the answer.
-  - For each question you can tap the sentence that proves your answer. Checking
-    grades the answer and the evidence separately, explains each answer, and can
-    light up the right evidence in the passage.
-  - Answers are kept with the passage and its marks.
-
-## [0.2.4] — 2026-11-26 — Tatoeba sentence bank
-
-### Added
-- **Tatoeba sentences in the ★ drill:** about 2,800 real example sentences from
-  [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR), each written by a native speaker
-  of Japanese and tagged with the grammar point it practises (N5–N1). After each
-  answer you see the English translation and a link to the sentence on Tatoeba
-  with its author. The credit is on the drill page and in the app's About line.
-- `go run ./tools/reibun tatoeba build` downloads the weekly Tatoeba exports and
-  rebuilds the bank. It keeps sentences by native speakers whose origin is known,
-  with an English translation and a sensible length, then keeps only those that
-  make a fair ★ question for a grammar point (at most 20 per point).
-
-### Changed
-- **★ questions have one right answer.** Japanese word order is free: phrases like
-  家で and 何も can swap. The ★ now goes only where every valid order puts the
-  same piece. In 全部並べる, any valid order counts as right. Pieces are never a
-  bare particle (が, を).
-
-### Fixed
-- **★ drill:** opening a question in Breakdown (or its grammar point) and coming
-  back no longer loses the round. It resumes at the same question with your score,
-  and a reload does too. Quitting the round clears it.
-- Many grammar points no longer fire on look-alike words (found by running
-  thousands of Tatoeba sentences through the matcher). For example: お下げ is not
-  〜げ, わめく is not 〜めく, 椅子の下で is not 〜のもとで, 目を通して is not
-  〜を通じて, 風に当たって is not 〜にあたって, 楽しみにしている is not 〜にする,
-  私のようになりたい is not 〜ようになる, 友達の間に (between) is not 〜間に
-  (during), and が最後のひとつ is not 〜が最後.
-
-## [0.2.3] — 2026-11-26 — ★ drill
-
-### Added
-- **★ drill** (★ドリル, `drill.html`): JLPT-style word ordering (文法 ② 並べ替え).
-  A sentence has four blanks, one marked ★, and four shuffled pieces.
-  - **★のみ:** pick the piece for ★, as in the exam.
-  - **全部並べる:** put all four in order. Tap a filled slot to take a piece back.
-  - **Questions from:** about 470 drill sentences, one per grammar point at N5–N1
-    (choose levels, with the grammar point shown after each answer), your Library,
-    or the sample passages.
-  - Like the exam, the blanks always have context before and after them. Each drill
-    sentence is longer than the Grammar page example and puts the point mid-sentence.
-  - Ten per round, with the full sentence and a link to Breakdown after each
-    answer, a score at the end, and a retry of the ones you missed. Keys 1–4 pick
-    a piece, and Enter goes on.
-- Pieces follow natural boundaries: whole phrases where possible, never inside an
-  inflection (降っ|て), and the blanks centre on the grammar point being practised.
-
-### Fixed
-- 〜て形 (shown only on tap) no longer hides the pattern inside it: ほめられて shows
-  受身 again, and 食べすぎて shows 〜すぎる.
-- Patterns that only matched right before 。 now also match mid-sentence:
-  〜一方だと, 〜ものかと, 〜ことか、, 〜とは、, 〜に限ると, 〜もんと.
-- 〜ばかりで, 〜には及びません and 〜といったところだろう are now recognised.
-
-## [0.2.2] — 2026-11-26 — Highlighter, connection threads, logic chart
-
-### Added
-- **Logic flow** (Breakdown, 2+ sentences): a chart of how the text's argument moves.
-  A strip such as 起点 → 理由 → 例 → 結論, then each sentence as a step, with
-  the connective that opens it (しかし, なぜなら, したがって…) and its function on the
-  link, and the connectors inside the sentence (〜ので, 〜けど…). A blank line starts
-  a new paragraph. Tap a sentence to jump to it. Toggle with **論理の流れ**.
-- **Connection threads** replace the indented structure tree in each sentence card:
-  phrases top to bottom, with a coloured line from each to the phrase it attaches
-  to. Tap a phrase to light up its chain to the predicate and what hangs on it.
-  Opening or closing them applies to every card and is remembered.
-- Logic functions now have colours (shared by badges, the chart and filters).
-- **Highlighter** (蛍光ペン, `highlight.html`): read a passage with four pens:
-  topic/subject, predicate, connector and key point. Select words to mark them, and
-  tap a mark to erase it. **Check** grades each mark against Reibun's own analysis:
-  - right, close or not quite, with a reason (the particle was left off, the mark
-    covers too much, this is a linked clause's predicate and not the main one…);
-  - connectors are named with their logic function (cause, contrast…);
-  - a list of what Reibun would also have marked.
-  **Reibun's marks** shows its answer key as underlines. Key points aren't graded.
-  Four sample passages (N5–N2); the passage and marks are kept on this device.
-
-### Fixed
-- A linked clause (〜と, 〜ので, 〜て…) no longer attaches to a relative clause
-  inside the sentence: in 辞書を使うと、調べたい言葉…が目に入る, 使うと now links
-  to 入る, not 調べたい. Sentence-opening connectors (しかし…) link to the main
-  predicate.
-
-## [0.2.1] — 2026-11-26 — Full JLPT grammar
-
-### Added
-- **Grammar** now covers the JLPT from N5 to N1: about 490 grammar points (up from
-  85), from the basic particles to written N1 phrases like や否や and をもって. Each
-  has an example sentence, and Breakdown finds them in your own sentences.
-- New groups on the Grammar page: basic forms, particles, giving and receiving,
-  time, contrast, emphasis, judgement and feeling, and formal / written style.
-- **Connectives beyond the JLPT lists** (しかし, したがって, つまり, なぜなら, 例えば,
-  まず…, about 50): the words that link sentences into an argument. They count
-  only at the start of a sentence or clause.
-- **Logic functions:** connectives and the JLPT patterns that link ideas are tagged
-  with what they do in an argument: adding, contrast, concession, cause, result,
-  condition, purpose, example, rephrasing, conclusion, sequence, or topic. Breakdown
-  shows the function on each grammar chip and in the inspector, and the engine can
-  list a text's line of reasoning sentence by sentence, ready for a paragraph chart.
-- **Grammar filters:** besides the level chips, two multi-select dropdowns filter the
-  Grammar page by grammar group (文法) and by logic function (論理). Choices within
-  one filter widen it; filters together narrow it (N2 + 理由).
-- Breakdown leaves the most basic points (は, が, を, です, ます…) out of a
-  sentence's grammar chips so the interesting ones stand out. Tap a word to see
-  every pattern it belongs to.
-
-### Fixed
-- Several patterns fired where they shouldn't: 〜てはいけない on 心配でならない,
-  〜ようだ on 〜のような, honorific くださる on コーヒーをください, 〜たり on
-  たりとも, and others.
-- 〜始める／〜出す now also catches compound verbs the tokenizer keeps as one word
-  (降り出す).
-
-## [0.2.0] — 2026-11-25 — Static rewrite
-
-Reibun is rebuilt as a static, zero-backend app in the same family as Kanji Nexus.
-The Next.js prototype (hand-tagged sample phrases, Jisho proxy) is retired.
-
-### Added
-- **Breakdown** (文の分析): paste any Japanese text and see each sentence split into
-  phrases (文節) with furigana, word-class colours and the role of each phrase
-  (topic, subject, object, place/means, time, describes-noun, linked clause,
-  predicate, agent of a passive…). Shows the sentence skeleton, a structure tree of
-  what modifies what, and the grammar patterns it uses.
-- **Inspector:** tap a word for its dictionary form, the role of its phrase and
-  what it attaches to, the full conjugation chain (食べ + させ causative + られ
-  passive + た past), grammar involving it, and a JMdict lookup.
-- **Grammar** (文法): 85 grammar patterns from N5 to N3, grouped and filterable by
-  level, each with an example that opens in Breakdown.
-- **Library** (例文帳): save sentences with a translation and note; backup and
-  restore from the Data panel.
-- In-browser morphological analysis with kuromoji.js (IPADIC) in a Web Worker. The
-  ~18 MB dictionary loads once and is then cached for offline use.
-- Shared with Kanji Nexus: theme, header, language/theme switch, Data panel,
-  installable PWA with offline support, and the JMdict dictionary pipeline.
+- Reading, ★ Drill and the Tatoeba sentence bank. They come back in later releases,
+  ported to English.
+- JMdict lookups (the inspector links out instead).

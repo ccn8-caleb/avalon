@@ -55,9 +55,9 @@ for f in *.html; do
 done
 
 # --- 3. Service worker -------------------------------------------------------------
-# dict/ (thousands of dictionary shards) and kuromoji/ (the ~18 MB tokenizer
-# dictionary, cache-first in sw.js) are cached on demand, not precached.
-files=$(find . -type f ! -name sw.js ! -name CNAME ! -path './dict/*' ! -path './kuromoji/*' | sed 's#^\./##' | sort |
+# Everything is precached, the language model (js/vendor/wink.js, ~3.6 MB) included,
+# so one visit makes the whole app work offline.
+files=$(find . -type f ! -name sw.js ! -name CNAME | sed 's#^\./##' | sort |
   jq -R --arg v "$v" 'if test("\\.(js|css|webmanifest|json)$") then . + "?v=" + $v else . end' | jq -sc .)
 sed -i \
   -e "s#^const VERSION = 'dev';#const VERSION = '${v}';#" \

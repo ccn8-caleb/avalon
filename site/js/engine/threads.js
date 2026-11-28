@@ -6,7 +6,7 @@
 // longer thread runs outside every thread it encloses and nothing crosses needlessly.
 
 export function threadEdges(chunks) {
-  const rows = chunks.filter((b) => b.tokens.some((t) => t.pos !== '記号'));
+  const rows = chunks.filter((b) => b.tokens.some((t) => t.kind !== 'symbol'));
   const rowOf = new Map(rows.map((b, i) => [b.id, i]));
   const edges = [];
   rows.forEach((b, i) => {

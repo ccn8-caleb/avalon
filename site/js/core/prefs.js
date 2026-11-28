@@ -17,7 +17,7 @@ const read = (key, allowed, fallback) => {
   }
 };
 
-let lang = read(STORAGE_KEYS.LANG, ['ja', 'en'], 'ja');
+let lang = read(STORAGE_KEYS.LANG, ['ja', 'en'], 'en');
 let theme = read(STORAGE_KEYS.THEME, ['light', 'dark'], 'light');
 
 export const getLang = () => lang;

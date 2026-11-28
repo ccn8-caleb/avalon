@@ -2,7 +2,9 @@ package main
 
 // lint checks site/data/samples.json, the starter sentences shown on first visit:
 //
-//	[ { "id": "s001", "ja": "…", "en": "…", "level": "N5", "focus": ["te-iru"] } ]
+//	[ { "id": "s001", "en": "…", "ja": "…", "level": "A1", "focus": ["there-is"] } ]
+//
+// en is the English sentence, ja its Japanese translation.
 //
 // focus lists grammar-pattern ids (site/js/engine/patterns.js) the sentence is meant
 // to show; they're checked for shape only, since the catalog lives in JS.
@@ -18,8 +20,8 @@ import (
 
 type sample struct {
 	ID    string   `json:"id"`
-	JA    string   `json:"ja"`
 	EN    string   `json:"en"`
+	JA    string   `json:"ja"`
 	Level string   `json:"level"`
 	Focus []string `json:"focus,omitempty"`
 }
@@ -27,7 +29,7 @@ type sample struct {
 var (
 	idRe      = regexp.MustCompile(`^s\d{3}$`)
 	patternRe = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
-	levels    = map[string]bool{"N5": true, "N4": true, "N3": true, "N2": true, "N1": true}
+	levels    = map[string]bool{"A1": true, "A2": true, "B1": true, "B2": true, "C1": true, "C2": true}
 )
 
 func hasJapanese(s string) bool {
@@ -37,6 +39,17 @@ func hasJapanese(s string) bool {
 		}
 	}
 	return false
+}
+
+// isEnglish: some Latin letters and no Japanese.
+func isEnglish(s string) bool {
+	latin := false
+	for _, r := range s {
+		if unicode.Is(unicode.Latin, r) {
+			latin = true
+		}
+	}
+	return latin && !hasJapanese(s)
 }
 
 func lintSamples(file string) error {
@@ -64,14 +77,14 @@ func lintSamples(file string) error {
 			report(i, "duplicate id %q", s.ID)
 		}
 		seen[s.ID] = true
-		if !hasJapanese(s.JA) {
-			report(i, "%s: ja has no Japanese text", s.ID)
+		if !isEnglish(s.EN) {
+			report(i, "%s: en must be an English sentence", s.ID)
 		}
-		if s.EN == "" {
-			report(i, "%s: en is empty", s.ID)
+		if !hasJapanese(s.JA) {
+			report(i, "%s: ja (the translation) has no Japanese text", s.ID)
 		}
 		if !levels[s.Level] {
-			report(i, "%s: level %q must be N5…N1", s.ID, s.Level)
+			report(i, "%s: level %q must be A1…C2", s.ID, s.Level)
 		}
 		for _, f := range s.Focus {
 			if !patternRe.MatchString(f) {

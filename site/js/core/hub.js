@@ -17,10 +17,8 @@ import { APP_VERSION, BUILD, CHANGELOG_URL, versionLabel } from './version.js';
 import { FAMILY } from './constants.js';
 
 export const APPS = [
-  { id: 'breakdown', ja: '文の分析', en: 'Breakdown', tipJa: '文を語・文節・役割・文法に分解', tipEn: 'Break a sentence into words, phrases, roles and grammar', file: 'index.html', icon: 'breakdown' },
-  { id: 'grammar', ja: '文法', en: 'Grammar', tipJa: '文法パターン一覧と例文', tipEn: 'Grammar patterns with examples', file: 'grammar.html', icon: 'dictionary' },
-  { id: 'highlight', ja: '読解', en: 'Reading', tipJa: '文章に印を付けて、問題に答える', tipEn: 'Mark up a passage and answer questions about it', file: 'highlight.html', icon: 'highlighter' },
-  { id: 'drill', ja: '★ドリル', en: '★ Drill', tipJa: '語の並べ替え（★問題）', tipEn: 'JLPT-style word ordering (★ questions)', file: 'drill.html', icon: 'drill' },
+  { id: 'breakdown', ja: '文の分析', en: 'Breakdown', tipJa: '英文を語・句・役割・文法に分解', tipEn: 'Break a sentence into words, phrases, roles and grammar', file: 'index.html', icon: 'breakdown' },
+  { id: 'grammar', ja: '文法', en: 'Grammar', tipJa: '英文法パターン一覧と例文（CEFR A1〜C2）', tipEn: 'Grammar patterns with examples (CEFR A1–C2)', file: 'grammar.html', icon: 'dictionary' },
   { id: 'library', ja: '例文帳', en: 'Library', tipJa: '保存した例文', tipEn: 'Your saved sentences', file: 'library.html', icon: 'library' },
 ];
 
@@ -38,7 +36,7 @@ export const breakdownUrl = (text) => `index.html?s=${encodeURIComponent(text)}`
 function renderNav() {
   const slot = document.getElementById('nexus-hub-slot');
   if (!slot) return;
-  slot.innerHTML = `<nav class="hub-nav" aria-label="Reibun">${APPS.map((app) => {
+  slot.innerHTML = `<nav class="hub-nav" aria-label="Avalon">${APPS.map((app) => {
     const active = app.id === currentApp;
     return `<a class="hub-pill${active ? ' active' : ''}" href="${app.file}" ${active ? 'aria-current="page"' : ''}
       data-tip-ja="${app.tipJa}" data-tip-en="${app.tipEn}" aria-label="${tr(app)}">${icon(app.icon)}<span class="hub-pill-label">${tr(app)}</span></a>`;
@@ -190,7 +188,7 @@ function downloadBackup() {
   const blob = new Blob([store.exportText()], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `reibun_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
+  a.download = `avalon_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -301,16 +299,14 @@ export function openDataPanel() {
 // Version: footer line, one-time "updated" notice, debugging handle
 // ---------------------------------------------------------------------------
 function versionFooter() {
-  return `<div class="app-version">Reibun ${versionLabel()} · <a href="${CHANGELOG_URL}" target="_blank" rel="noopener noreferrer">${t('変更履歴', 'Changelog')}</a>
-    <br>${t('辞書データ', 'Dictionary data')}: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener noreferrer">JMdict</a> © <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener noreferrer">EDRDG, CC BY-SA 4.0</a>
-    <br>${t('例文', 'Example sentences')}: <a href="https://tatoeba.org" target="_blank" rel="noopener noreferrer">Tatoeba</a> (<a href="https://creativecommons.org/licenses/by/2.0/fr/" target="_blank" rel="noopener noreferrer">CC BY 2.0 FR</a>)
-    <br>${t('形態素解析', 'Morphological analysis')}: <a href="https://github.com/takuyaa/kuromoji.js" target="_blank" rel="noopener noreferrer">kuromoji.js</a> (Apache-2.0) · IPADIC</div>`;
+  return `<div class="app-version">Avalon ${versionLabel()} · <a href="${CHANGELOG_URL}" target="_blank" rel="noopener noreferrer">${t('変更履歴', 'Changelog')}</a>
+    <br>${t('言語解析', 'Language analysis')}: <a href="https://winkjs.org/wink-nlp/" target="_blank" rel="noopener noreferrer">wink-nlp</a> (MIT) · ${t('派生元', 'Forked from')} <a href="https://reibun.concatn8.com/" target="_blank" rel="noopener noreferrer">例文 Reibun</a></div>`;
 }
 
-const SEEN_VERSION_KEY = 'reibun_seen_version';
+const SEEN_VERSION_KEY = 'avalon_seen_version';
 function announceUpdate() {
-  window.REIBUN_VERSION = { version: APP_VERSION, build: BUILD };
-  console.info(`Reibun ${versionLabel()}`);
+  window.AVALON_VERSION = { version: APP_VERSION, build: BUILD };
+  console.info(`Avalon ${versionLabel()}`);
   if (BUILD === 'dev') return;
   let previous = null;
   try {

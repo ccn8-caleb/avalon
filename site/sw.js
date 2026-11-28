@@ -1,4 +1,4 @@
-// Reibun service worker: network-first with an offline cache (from Kanji Nexus).
+// Avalon service worker: network-first with an offline cache (from Kanji Nexus).
 //
 // * Online: every same-origin GET goes to the network (so deploys are picked up
 //   immediately) and the response refreshes the cache.
@@ -7,15 +7,13 @@
 //
 // CI replaces VERSION and PRECACHE at deploy time (see .github/workflows/static.yml).
 // Locally they stay as below and pages are cached as they are visited.
-// * The tokenizer dictionary (kuromoji/dict/*.dat.gz, ~18 MB) never changes for a
-//   given kuromoji release, so it is cache-first in its own cache that survives
-//   deploys. Bump DICT_CACHE when the pinned kuromoji version changes.
+// * The language model (js/vendor/wink.js, ~3.6 MB) is precached and refreshed with
+//   everything else; it only changes when tools/wink/bundle.sh is rerun.
 // Cross-origin requests are never touched.
 
 const VERSION = 'dev';
 const PRECACHE = [];
-const CACHE = `reibun-${VERSION}`;
-const DICT_CACHE = 'reibun-kuromoji-0.1.2';
+const CACHE = `avalon-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 4000;
 
 self.addEventListener('install', (event) => {
@@ -31,7 +29,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('reibun-') && k !== CACHE && k !== DICT_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('avalon-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -66,19 +64,10 @@ async function networkFirst(request) {
   }
 }
 
-async function cacheFirst(request) {
-  const cache = await caches.open(DICT_CACHE);
-  const hit = await cache.match(request);
-  if (hit) return hit;
-  const response = await fetch(request);
-  if (response.ok) cache.put(request, response.clone());
-  return response;
-}
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (url.pathname.includes('/kuromoji/dict/')) event.respondWith(cacheFirst(request));
-  else event.respondWith(networkFirst(request));
+  event.respondWith(networkFirst(request));
 });

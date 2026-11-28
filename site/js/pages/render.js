@@ -1,32 +1,34 @@
 // HTML for an analysed sentence: the chunked sentence line, the skeleton (main
-// predicate and what hangs on it), connection threads, pattern chips, and the
-// paragraph logic chart.
+// verb and what hangs on it), connection threads, pattern chips, and the paragraph
+// logic chart. Inflected words carry their base form above them (written → write),
+// the way Reibun shows furigana.
 // Shared by the Breakdown and Grammar pages. Everything is escaped here.
 
 import { escapeHtml as esc } from '../core/util.js';
 import { t, tr } from '../core/prefs.js';
-import { KINDS, rubyParts } from '../engine/tokens.js';
+import { KINDS, showsBase, joinTokens } from '../engine/tokens.js';
 import { ROLES, CONNECTORS } from '../engine/roles.js';
-import { summarize } from '../engine/conjugation.js';
+import { summarize } from '../engine/verbgroup.js';
 import { PATTERN_BY_ID, LOGIC_BY_ID, LEVEL_NAMES, visiblePatterns } from '../engine/patterns.js';
 import { threadEdges, arcDepths } from '../engine/threads.js';
 
 export const posGroup = (tok) => KINDS[tok.kind]?.group || 'other';
 export const roleOf = (b) => ROLES[b.role] || ROLES.noun;
-const chunkText = (b) => b.tokens.filter((x) => x.pos !== '記号').map((x) => x.surface).join('') || b.text;
+const chunkText = (b) => joinTokens(b.tokens.filter((x) => x.kind !== 'symbol')) || b.text;
 
-export function rubyHtml(surface, reading) {
-  return rubyParts(surface, reading)
-    .map((p) => (p.rt ? `<ruby>${esc(p.text)}<rt>${esc(p.rt)}</rt></ruby>` : esc(p.text)))
-    .join('');
+// A word with its base form above it when it's inflected.
+export function wordHtml(tok) {
+  return showsBase(tok) ? `<ruby>${esc(tok.surface)}<rt>${esc(tok.base)}</rt></ruby>` : esc(tok.surface);
 }
 
-export function tokenHtml(tok) {
-  return `<span class="tok pos-${posGroup(tok)}" data-tok="${tok.i}">${rubyHtml(tok.surface, tok.reading)}</span>`;
+// k: position inside its phrase. A word that had a space before it gets the .sp margin
+// (flex layout drops plain spaces); contractions (ca|n't) and punctuation stay joined.
+export function tokenHtml(tok, k = 0) {
+  return `<span class="tok pos-${posGroup(tok)}${k > 0 && tok.space ? ' sp' : ''}" data-tok="${tok.i}">${wordHtml(tok)}</span>`;
 }
 
 export function sentenceLineHtml(s) {
-  return `<div class="sentence-line" lang="ja">${s.chunks
+  return `<div class="sentence-line" lang="en">${s.chunks
     .map((b) => {
       const role = roleOf(b);
       const conn = CONNECTORS[b.roleInfo.connector];
@@ -34,7 +36,7 @@ export function sentenceLineHtml(s) {
       const tipEn = role.en + (conn ? ` · ${conn.en}` : '');
       return `<span class="chunk tone-${role.tone}" data-chunk="${b.id}" data-tip-ja="${esc(tipJa)}" data-tip-en="${esc(tipEn)}">
         <span class="chunk-role">${esc(tr(role))}</span>
-        <span class="chunk-words">${b.tokens.map(tokenHtml).join('')}</span>
+        <span class="chunk-words">${b.tokens.map((x, k) => tokenHtml(x, k)).join('')}</span>
       </span>`;
     })
     .join('')}</div>`;
@@ -49,7 +51,7 @@ export function skeletonHtml(s) {
     const role = roleOf(b);
     const note = id === root && b.conj ? summarize(b.conj, t) : '';
     return `<span class="skel-item tone-${role.tone}" data-chunk="${id}">
-      <span class="skel-role">${esc(tr(role))}</span><span class="skel-text" lang="ja">${esc(chunkText(b))}</span>${note ? `<span class="skel-note">${esc(note)}</span>` : ''}</span>`;
+      <span class="skel-role">${esc(tr(role))}</span><span class="skel-text" lang="en">${esc(chunkText(b))}</span>${note ? `<span class="skel-note">${esc(note)}</span>` : ''}</span>`;
   });
   return `<div class="skeleton">${items.join('')}</div>`;
 }
@@ -66,7 +68,7 @@ export function threadsHtml(s) {
     <ol class="thread-rows">${rows
       .map((b, i) => {
         const role = roleOf(b);
-        return `<li class="thread-row tone-${role.tone}" data-row="${i}" data-chunk="${b.id}"><span class="thread-text" lang="ja">${esc(chunkText(b))}</span><span class="thread-role">${esc(tr(role))}</span></li>`;
+        return `<li class="thread-row tone-${role.tone}" data-row="${i}" data-chunk="${b.id}"><span class="thread-text" lang="en">${esc(chunkText(b))}</span><span class="thread-role">${esc(tr(role))}</span></li>`;
       })
       .join('')}</ol></div>`;
 }
@@ -138,18 +140,18 @@ export function logicChartHtml(chart) {
     .map((n, i) => {
       const brk = i > 0 && n.para !== chart[i - 1].para ? `<li class="lc-break">${esc(t('段落', 'New paragraph'))}</li>` : '';
       const edge = i === 0 ? '' : n.opener
-        ? `<div class="lc-edge" data-logic="${n.opener.logic}"><span class="lc-link" lang="ja">${esc(n.opener.text)}</span><span class="lc-fn">${esc(name(n.opener))}</span><span class="lc-hint">${esc(tr(LOGIC_BY_ID.get(n.opener.logic).hint))}</span></div>`
+        ? `<div class="lc-edge" data-logic="${n.opener.logic}"><span class="lc-link" lang="en">${esc(n.opener.text)}</span><span class="lc-fn">${esc(name(n.opener))}</span><span class="lc-hint">${esc(tr(LOGIC_BY_ID.get(n.opener.logic).hint))}</span></div>`
         : `<div class="lc-edge plain"><span class="lc-hint">${esc(t('つなぎの言葉なし', 'No linking word'))}</span></div>`;
       const inner = n.inner.length
-        ? `<div class="lc-inner">${n.inner.map((l) => `<span class="lc-chip" data-logic="${l.logic}"><span lang="ja">${esc(l.text)}</span>${esc(name(l))}</span>`).join('')}</div>`
+        ? `<div class="lc-inner">${n.inner.map((l) => `<span class="lc-chip" data-logic="${l.logic}"><span lang="en">${esc(l.text)}</span>${esc(name(l))}</span>`).join('')}</div>`
         : '';
-      return `${brk}<li class="lc-node">${edge}<button type="button" class="lc-box" data-goto-s="${n.s}"><span class="lc-num">${n.s + 1}</span><span class="lc-text" lang="ja">${esc(n.text)}</span></button>${inner}</li>`;
+      return `${brk}<li class="lc-node">${edge}<button type="button" class="lc-box" data-goto-s="${n.s}"><span class="lc-num">${n.s + 1}</span><span class="lc-text" lang="en">${esc(n.text)}</span></button>${inner}</li>`;
     })
     .join('');
   return `<div class="lc-strip">${strip}</div><ol class="lc-list">${nodes}</ol>`;
 }
 
-// A pattern's level badge (N5 … N1, or JLPT外 for connectives).
+// A pattern's level badge (A1 … C2, or Linking for connectives).
 export const levelBadge = (level) =>
   `<span class="level-badge" data-level="${level}">${esc(LEVEL_NAMES[level] ? tr(LEVEL_NAMES[level]) : level)}</span>`;
 
@@ -165,7 +167,7 @@ export function patternChipsHtml(s) {
     .map((id) => {
       const p = PATTERN_BY_ID.get(id);
       const n = s.patterns.filter((m) => m.id === id).length;
-      return `<button type="button" class="pattern-chip" data-pattern="${id}">${levelBadge(p.level)}<span lang="ja">${esc(p.label)}</span>${logicBadge(p)}${n > 1 ? `<span class="pattern-en">×${n}</span>` : ''}</button>`;
+      return `<button type="button" class="pattern-chip" data-pattern="${id}">${levelBadge(p.level)}<span lang="en">${esc(p.label)}</span>${logicBadge(p)}${n > 1 ? `<span class="pattern-en">×${n}</span>` : ''}</button>`;
     })
     .join('')}</div>`;
 }

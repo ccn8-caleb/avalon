@@ -1,4 +1,4 @@
-/* Reibun: styles shared by every page (base.css has the theme, header and widgets
+/* Avalon: styles shared by every page (base.css has the theme, header and widgets
    shared with Kanji Nexus). */
 
 :root {
@@ -92,16 +92,19 @@ body {
   border: 1px solid var(--border-color);
   white-space: nowrap;
 }
-.level-badge[data-level='N5'] { color: #15803d; }
-.level-badge[data-level='N4'] { color: #0369a1; }
-.level-badge[data-level='N3'] { color: #7e22ce; }
-.level-badge[data-level='N2'] { color: #c2410c; }
-.level-badge[data-level='N1'] { color: #be123c; }
-[data-theme='dark'] .level-badge[data-level='N5'] { color: #4ade80; }
-[data-theme='dark'] .level-badge[data-level='N4'] { color: #38bdf8; }
-[data-theme='dark'] .level-badge[data-level='N3'] { color: #c084fc; }
-[data-theme='dark'] .level-badge[data-level='N2'] { color: #fb923c; }
-[data-theme='dark'] .level-badge[data-level='N1'] { color: #fb7185; }
+/* CEFR levels, A1 (green) to C2 (deep red). */
+.level-badge[data-level='A1'] { color: #15803d; }
+.level-badge[data-level='A2'] { color: #0369a1; }
+.level-badge[data-level='B1'] { color: #7e22ce; }
+.level-badge[data-level='B2'] { color: #c2410c; }
+.level-badge[data-level='C1'] { color: #be123c; }
+.level-badge[data-level='C2'] { color: #881337; }
+[data-theme='dark'] .level-badge[data-level='A1'] { color: #4ade80; }
+[data-theme='dark'] .level-badge[data-level='A2'] { color: #38bdf8; }
+[data-theme='dark'] .level-badge[data-level='B1'] { color: #c084fc; }
+[data-theme='dark'] .level-badge[data-level='B2'] { color: #fb923c; }
+[data-theme='dark'] .level-badge[data-level='C1'] { color: #fb7185; }
+[data-theme='dark'] .level-badge[data-level='C2'] { color: #fda4af; }
 
 .chip {
   display: inline-flex;
@@ -288,6 +291,9 @@ body {
   color: var(--tone);
   background: color-mix(in srgb, var(--tone) 12%, transparent);
   white-space: nowrap;
+}
+.chunk-words .tok.sp {
+  margin-left: 0.28em;
 }
 .chunk-words {
   display: inline-flex;

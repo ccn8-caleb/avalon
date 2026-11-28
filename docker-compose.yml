@@ -1,8 +1,8 @@
 services:
   web:
     image: nginx:stable-alpine3.24
-    container_name: reibun-nginx
+    container_name: avalon-nginx
     ports:
-    - "8889:80"
+    - "8899:80"
     volumes:
     - ./site:/usr/share/nginx/html:ro

@@ -3,6 +3,7 @@
 // sentence list from analyzeText(). This is the data a paragraph chart draws.
 
 import { PATTERN_BY_ID } from './patterns.js';
+import { joinTokens } from './tokens.js';
 
 // [{ s, id, logic, start, end }] — one entry per logic-tagged match, in text order.
 export function logicFlow(sentences) {
@@ -18,8 +19,8 @@ export function logicFlow(sentences) {
 
 // One node per sentence for the paragraph chart:
 //   { s, text, para, opener, inner }
-// opener: the logic link that opens the sentence (なぜなら, したがって…): how it
-// relates to what came before. inner: logic links inside it (〜ので, 〜けど…).
+// opener: the logic link that opens the sentence (However, Therefore…): how it
+// relates to what came before. inner: logic links inside it (because, although…).
 // para counts paragraphs (a blank line in `text` starts a new one).
 export function paragraphChart(sentences, text = '') {
   let para = 0;
@@ -27,7 +28,7 @@ export function paragraphChart(sentences, text = '') {
   return sentences.map((s, k) => {
     if (k > 0 && /\n\s*\n/.test(text.slice(prevEnd, s.offset))) para++;
     prevEnd = s.offset + s.text.length;
-    const first = s.tokens.findIndex((t) => t.pos !== '記号');
+    const first = s.tokens.findIndex((t) => t.kind !== 'symbol');
     const links = [];
     const seen = new Set();
     for (const m of s.patterns) {
@@ -36,8 +37,10 @@ export function paragraphChart(sentences, text = '') {
       const span = `${m.start}:${m.end}`;
       if (seen.has(span)) continue;
       seen.add(span);
-      const words = s.tokens.slice(m.start, m.end).filter((t) => t.pos !== '記号');
-      links.push({ id: p.id, logic: p.logic, text: words.map((t) => t.surface).join(''), initial: m.start === first });
+      // A clause pattern (If I had known, I would have…) is labelled by its opening word.
+      let words = s.tokens.slice(m.start, m.end).filter((t) => t.kind !== 'symbol');
+      if (p.clause && words[0]?.pos === 'SCONJ') words = words.slice(0, 1);
+      links.push({ id: p.id, logic: p.logic, text: joinTokens(words), initial: m.start === first });
     }
     const opener = links.find((l) => l.initial) || null;
     return { s: k, text: s.text, para, opener, inner: links.filter((l) => l !== opener) };
