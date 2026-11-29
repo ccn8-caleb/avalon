@@ -10,6 +10,19 @@ number only moves for a milestone called out on purpose.
 Avalon is a fork of [例文 Reibun](https://github.com/ccn8-caleb/reibun) at 0.2.7; Reibun's
 own history is in its repository and in this repository's git history.
 
+## [0.1.1] — 2026-11-29 — concatn8 app picker
+
+### Added
+
+- **App picker:** behind the concatn8 badge (C+8) in the header, a menu of every
+  concatn8 app (Avalon, Reibun, Kanji Nexus, Shaberi) with its emblem and a one-line
+  description, the current one marked, and a link to concatn8.com. It replaces the
+  Reibun and Kanji Nexus header buttons, stays in the header on phones, and works with
+  the keyboard. It's loaded from concatn8.com, so changes reach all four apps without
+  releasing them; the bundled copy (`site/js/core/concatn8-apps.js`) shows at once and
+  covers being offline, and the service worker keeps the last hosted copy for
+  installed apps.
+
 ## [0.1.0] — 2026-11-28 — English analyzer
 
 The first Avalon release: Reibun's sentence breakdown, rebuilt for English.
