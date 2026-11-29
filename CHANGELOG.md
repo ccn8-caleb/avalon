@@ -50,6 +50,13 @@ The first Avalon release: Reibun's sentence breakdown, rebuilt for English.
   the stone, with an engraved inscription and a gold hilt, on a royal-purple tile.
   `icon.svg` is the detailed version (app icons); `favicon.svg` is a simplified cut for
   the browser tab and the header badge. PNG icons regenerated.
+- **App picker:** behind the concatn8 badge (C+8) in the header, a menu of every
+  concatn8 app (Avalon, Reibun, Kanji Nexus, Shaberi) with its emblem and a one-line
+  description, the current one marked, and a link to concatn8.com. It replaces Reibun's
+  "sister app" links, stays in the header on phones, and works with the keyboard. It's
+  loaded from concatn8.com, so changes reach all four apps without releasing them; the
+  bundled copy (`site/js/core/concatn8-apps.js`) shows at once and covers being
+  offline, and the service worker keeps the last hosted copy for installed apps.
 
 ### Changed
 
