@@ -13,8 +13,8 @@ import { t, tr, isEn, setLang, getLang, toggleTheme, onPrefsChange, applyStaticT
 import { toast, openModal, closeModal, initTooltips } from './ui.js';
 import { registerServiceWorker, installAvailable, promptInstall, onInstallAvailable } from './pwa.js';
 import { icon, hydrateIcons } from './icons.js';
+import { mountSharedAppPicker } from './concatn8-apps.js';
 import { APP_VERSION, BUILD, CHANGELOG_URL, versionLabel } from './version.js';
-import { FAMILY } from './constants.js';
 
 export const APPS = [
   { id: 'breakdown', ja: '文の分析', en: 'Breakdown', tipJa: '英文を語・句・役割・文法に分解', tipEn: 'Break a sentence into words, phrases, roles and grammar', file: 'index.html', icon: 'breakdown' },
@@ -96,24 +96,20 @@ function openMoreSheet() {
         </div>
         <button type="button" class="menu-row" data-more="theme"><span class="row-label">${icon('theme')}${t('ライト/ダーク切替', 'Light / dark theme')}</span></button>
         ${installAvailable() ? `<button type="button" class="menu-row" data-more="install"><span class="row-label">${icon('install')}${t('ホーム画面に追加', 'Install app')}</span></button>` : ''}
-        ${familyRows()}
       </div>
       ${versionFooter()}
     </div>`;
   openModal('hub-more-sheet');
 }
 
-function familyRows() {
-  return FAMILY.map(
-    (app) => `<a class="menu-row" href="${app.url}" target="_blank" rel="noopener"><span class="row-label">${icon('external')}${tr(app)}</span></a>`
-  ).join('');
-}
+// The concatn8 app picker (concatn8-apps.js, shared with the sister apps).
+let appPicker = null;
 
 function renderControls() {
   const slot = document.getElementById('nexus-hub-controls');
   if (!slot) return;
   slot.innerHTML = `
-    ${FAMILY.map((app) => `<a class="tb-btn wide-only family-link" href="${app.url}" target="_blank" rel="noopener" data-tip-ja="姉妹アプリ: ${app.ja}" data-tip-en="Sister app: ${app.en}">${icon('external')}<span>${tr(app)}</span></a>`).join('')}
+    <span class="hub-apps" id="hub-apps"></span>
     <button type="button" class="tb-btn wide-only" id="hub-btn-data" data-tip-ja="同期・バックアップ・リセット" data-tip-en="Sync, backup & reset">${icon('data')}<span>${t('データ', 'Data')}</span></button>
     <div class="lang-switch wide-only" data-tip-ja="表示言語切替" data-tip-en="Switch Interface Language">
       <button type="button" data-set-lang="ja" class="${getLang() === 'ja' ? 'active' : ''}">日本語</button>
@@ -126,6 +122,8 @@ function renderControls() {
   slot.querySelector('#hub-btn-theme').addEventListener('click', toggleTheme);
   slot.querySelector('#hub-btn-more').addEventListener('click', openMoreSheet);
   slot.querySelectorAll('[data-set-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+  appPicker?.destroy(); // the header is re-rendered on language changes
+  appPicker = mountSharedAppPicker(slot.querySelector('#hub-apps'), { current: 'avalon', lang: getLang });
 }
 
 // ---------------------------------------------------------------------------
