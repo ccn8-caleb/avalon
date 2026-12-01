@@ -19,7 +19,7 @@ import { CONNECTORS } from '../engine/roles.js';
 import { CLASSES, summarize, tenseName, principalParts } from '../engine/verbgroup.js';
 import { SENTENCE_TYPES } from '../engine/analyze.js';
 import { PATTERN_BY_ID, LOGIC_BY_ID } from '../engine/patterns.js';
-import { paragraphChart } from '../engine/discourse.js';
+import { paragraphChart } from '../c8/breakdown/discourse.js';
 import { sentenceLineHtml, skeletonHtml, threadsHtml, drawThreads, focusThreads, logicChartHtml, patternChipsHtml, highlightTokens, wordHtml, posGroup, roleOf, levelBadge, logicBadge } from './render.js';
 
 const { store } = await initPage('breakdown');
