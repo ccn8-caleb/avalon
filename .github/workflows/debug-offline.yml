@@ -1,4 +1,4 @@
-# TEMPORARY: diagnose Breakdown offline in Firefox. Removed before merge.
+# TEMPORARY: check the Firefox offline error with and without the stamped-file cache.
 name: Debug offline
 on:
   push:
@@ -8,6 +8,10 @@ permissions:
 jobs:
   debug:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sw: [current, new]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -18,30 +22,18 @@ jobs:
         with:
           node-version: 22
       - run: go install github.com/ccn8-caleb/build-helpers/cmd/bh@v0.1.2
-      - name: Stamp, and make the service worker report its errors to pages
+      - name: Stamp a copy (with the new service worker core for "new")
         run: |
           cp -r site "$RUNNER_TEMP/site"
+          if [ "${{ matrix.sw }}" = new ]; then cp tests/debug/core-new.js "$RUNNER_TEMP/site/js/c8/sw/core.js"; fi
           bh static stamp "$RUNNER_TEMP/site" "${GITHUB_SHA::12}" --version-ext js,css,webmanifest,json
-          node -e '
-            const fs = require("fs"); const f = process.argv[1];
-            let s = fs.readFileSync(f, "utf8");
-            const tell = (what) => `self.clients.matchAll({ includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage(${what})));`;
-            s = s.replace("    } catch (err) {\n      const cached = await fromCache();",
-              "    } catch (err) {\n      const cached = await fromCache();\n      const winkKeys = (await cache.keys()).filter((r) => r.url.includes(\"wink\")).map((r) => r.url);\n      " + tell("{ where: \"networkFirst catch\", url: request.url, mode: request.mode, dest: request.destination, err: String(err), hit: !!cached, keys: winkKeys }"));
-            s = s.replace("      if (response.ok) cache.put(key, response.clone());\n      return response;\n    });",
-              "      if (response.ok) cache.put(key, response.clone()).catch((e) => { " + tell("{ where: \"put failed\", url: request.url, err: String(e) }") + " });\n      return response;\n    });");
-            s = s.replace("event.respondWith(rule ? fromCacheFirst(rule.cache, request) : networkFirst(request));",
-              "event.respondWith((rule ? fromCacheFirst(rule.cache, request) : networkFirst(request)).catch((e) => { " + tell("{ where: \"respondWith rejected\", url: request.url, err: String(e) }") + " throw e; }));");
-            fs.writeFileSync(f, s);
-          ' "$RUNNER_TEMP/site/js/c8/sw/core.js"
-          grep -c "postMessage" "$RUNNER_TEMP/site/js/c8/sw/core.js"
-          node --check "$RUNNER_TEMP/site/js/c8/sw/core.js"
       - run: |
           npm install --prefix tests/c8/browsers --no-package-lock --no-audit --no-fund
-          tests/c8/browsers/node_modules/.bin/playwright install --with-deps chromium firefox webkit
-      - name: Debug run
+          tests/c8/browsers/node_modules/.bin/playwright install --with-deps firefox
+      - name: Stop ignoring the service worker error offline
+        run: sed -i 's/|ServiceWorker intercepted the request//' tests/c8/browsers/smoke.spec.mjs && ! grep -q "ServiceWorker intercepted" tests/c8/browsers/smoke.spec.mjs
+      - name: Offline test in Firefox, 5 times
         env:
           C8_SITE: ${{ runner.temp }}/site
-        run: |
-          cp tests/debug/* tests/c8/browsers/
-          tests/c8/browsers/node_modules/.bin/playwright test -c tests/c8/browsers/playwright.config.mjs
+          C8_BROWSERS: firefox
+        run: tests/c8/browsers/node_modules/.bin/playwright test -c tests/c8/browsers/playwright.config.mjs -g offline --repeat-each 5 --retries 0
