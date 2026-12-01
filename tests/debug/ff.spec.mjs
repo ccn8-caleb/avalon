@@ -32,7 +32,7 @@ function watch(page) {
 async function setup(page, waitTokenizer) {
   await page.goto('index.html');
   await page.waitForSelector('#nexus-hub-controls button');
-  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; return 'ok'; });
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   page.on('console', (m) => m.text().startsWith('[sw-dbg]') && log('online', m.text()));
