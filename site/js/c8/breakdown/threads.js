@@ -1,9 +1,9 @@
 // Connection threads: the lines that show which phrase each phrase attaches to.
-// Pure layout maths; the page draws them (render.js / breakdown.js).
+// Pure layout maths; render.js draws them. Taken from Reibun 0.2.12 (Avalon had a copy).
 //
-// threadEdges(chunks) → [{ from, to }] over the phrases that are words (not bare
-// punctuation), as row indices. arcDepths(edges) gives each edge a lane so that a
-// longer thread runs outside every thread it encloses and nothing crosses needlessly.
+// threadEdges(chunks) → { rows, edges: [{ from, to }] } over the phrases that are words
+// (not bare punctuation), as row indices. arcDepths(edges) gives each edge a lane so
+// that a longer thread runs outside every thread it encloses and nothing crosses needlessly.
 
 export function threadEdges(chunks) {
   const rows = chunks.filter((b) => b.tokens.some((t) => t.kind !== 'symbol'));
