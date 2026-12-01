@@ -1,0 +1,28 @@
+{
+  "site": "site",
+  "pages": [
+    {
+      "path": "index.html",
+      "ready": "#nexus-hub-controls button",
+      "steps": [
+        { "fill": "#bd-text", "text": "I stayed home because it was raining." },
+        { "click": "#bd-run" },
+        { "see": "#bd-output .sentence-line", "timeout": 60000 },
+        { "see": "#bd-output .pattern-chip" },
+        { "click": "[data-set-lang='ja']", "only": "desktop" },
+        { "click": "#hub-tab-more", "only": "phone" },
+        { "click": "[data-more='ja']", "only": "phone" },
+        { "see": "html[lang='ja']" }
+      ]
+    },
+    {
+      "path": "grammar.html",
+      "ready": "#gr-list .gr-card-head",
+      "steps": [{ "see": "#gr-list .gr-card-head", "min": 100 }]
+    },
+    {
+      "path": "library.html",
+      "ready": "#lib-count"
+    }
+  ]
+}

@@ -3,3 +3,8 @@
 node_modules/
 
 .DS_Store
+
+# Browser tests: installed packages and results
+tests/c8/browsers/node_modules/
+browser-results.json
+browser-test-results/
