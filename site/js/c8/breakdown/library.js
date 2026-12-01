@@ -1,11 +1,22 @@
-// Sentence library: the user's saved sentences, kept in localStorage and synced
-// across tabs. Backup format (also what the Data panel exports):
+// Saved sentences: the person's library, kept in localStorage (<storagePrefix>_library)
+// and synced across tabs. Taken from Reibun 0.2.12 (Avalon had a copy). Backup format,
+// also what the Data panel exports, with the app's own field names (config.breakdown):
 //
+//   { "app": "reibun", "version": 1, "sentences": [ { id, ja, en?, note?, added, updated } ] }
 //   { "app": "avalon", "version": 1, "sentences": [ { id, text, tr?, note?, added, updated } ] }
 //
-// text is the English sentence, tr a translation (usually Japanese).
+// The text field holds the sentence, the translation field an optional translation.
 
-import { STORAGE_KEYS, SCHEMA_VERSION } from './constants.js';
+import config from '../config.js';
+
+const bd = config.breakdown;
+if (typeof bd?.app !== 'string' || typeof bd.name !== 'string' || typeof bd.fields?.text !== 'string' || typeof bd.fields.tr !== 'string' || typeof config.storagePrefix !== 'string') {
+  throw new Error("[c8 breakdown] config.js needs storagePrefix and breakdown: { app, name, fields: { text, tr } }");
+}
+const TEXT = bd.fields.text;
+const TR = bd.fields.tr;
+const KEY = `${config.storagePrefix}_library`;
+const SCHEMA_VERSION = 1;
 
 const listeners = new Set();
 let sentences = [];
@@ -13,8 +24,8 @@ let sentences = [];
 const newId = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const clean = (s) => ({
   id: String(s.id || newId()),
-  text: String(s.text || '').trim(),
-  tr: s.tr ? String(s.tr) : '',
+  [TEXT]: String(s[TEXT] || '').trim(),
+  [TR]: s[TR] ? String(s[TR]) : '',
   note: s.note ? String(s.note) : '',
   added: Number(s.added) || Date.now(),
   updated: Number(s.updated) || Number(s.added) || Date.now(),
@@ -22,8 +33,8 @@ const clean = (s) => ({
 
 function read() {
   try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.LIBRARY) || 'null');
-    return Array.isArray(raw?.sentences) ? raw.sentences.map(clean).filter((s) => s.text) : [];
+    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    return Array.isArray(raw?.sentences) ? raw.sentences.map(clean).filter((s) => s[TEXT]) : [];
   } catch (_) {
     return [];
   }
@@ -31,7 +42,7 @@ function read() {
 
 function persist() {
   try {
-    localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(exportData()));
+    localStorage.setItem(KEY, JSON.stringify(exportData()));
   } catch (err) {
     console.warn('[store] could not save', err);
   }
@@ -43,11 +54,11 @@ function emit() {
 }
 
 function exportData() {
-  return { app: 'avalon', version: SCHEMA_VERSION, sentences };
+  return { app: bd.app, version: SCHEMA_VERSION, sentences };
 }
 
 window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEYS.LIBRARY) {
+  if (e.key === KEY) {
     sentences = read();
     emit();
   }
@@ -65,10 +76,12 @@ export const store = {
     listeners.add(fn);
     return () => listeners.delete(fn);
   },
-  find: (text) => sentences.find((s) => s.text === String(text).trim()),
+  /** The text and translation fields' names, e.g. { text: 'ja', tr: 'en' }. */
+  fields: { text: TEXT, tr: TR },
+  find: (text) => sentences.find((s) => s[TEXT] === String(text).trim()),
   get: (id) => sentences.find((s) => s.id === id),
   add(entry) {
-    const existing = store.find(entry.text);
+    const existing = store.find(entry[TEXT]);
     if (existing) return existing;
     const s = clean({ ...entry, id: newId(), added: Date.now() });
     sentences = [s, ...sentences];
@@ -93,8 +106,8 @@ export const store = {
   summary: () => ({ ja: `保存した例文 ${sentences.length} 件`, en: `${sentences.length} saved sentence${sentences.length === 1 ? '' : 's'}` }),
   exportText: () => JSON.stringify(exportData(), null, 2),
   importData(parsed) {
-    if (!parsed || parsed.app !== 'avalon' || !Array.isArray(parsed.sentences)) throw new Error('not an Avalon backup');
-    sentences = parsed.sentences.map(clean).filter((s) => s.text);
+    if (!parsed || parsed.app !== bd.app || !Array.isArray(parsed.sentences)) throw new Error(`not a ${bd.name} backup`);
+    sentences = parsed.sentences.map(clean).filter((s) => s[TEXT]);
     persist();
   },
   wipe() {

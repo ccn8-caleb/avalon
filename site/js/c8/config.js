@@ -12,6 +12,9 @@ export default {
   // <meta name="theme-color"> for each theme.
   themeColor: { light: '#ffffff', dark: '#0f172a' },
   serviceWorker: new URL('../../sw.js', import.meta.url),
+  // breakdown/: sentences are English; saved sentences keep { text, tr } in the backup
+  // ("app": "avalon") and in avalon_library.
+  breakdown: { app: 'avalon', name: 'Avalon', lang: 'en', fields: { text: 'text', tr: 'tr' } },
   // shell/hub.js: the header, tab bar, Data panel frame and version footer.
   shell: {
     name: 'Avalon',

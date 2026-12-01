@@ -9,7 +9,7 @@
 // To add a tool, add it to shell.pages in c8/config.js and create <file> with the same
 // header slots. Data actions (e.g. a future sync plugin) register with registerDataAction().
 
-import { store } from './store.js';
+import { store } from '../c8/breakdown/library.js';
 import { t } from '../c8/web-core/prefs.js';
 import { toast, closeModal } from '../c8/web-core/ui.js';
 import { icon } from '../c8/web-core/icons.js';

@@ -10,9 +10,9 @@ number only moves for a milestone called out on purpose.
 Avalon is a fork of [例文 Reibun](https://github.com/ccn8-caleb/reibun) at 0.2.7; Reibun's
 own history is in its repository and in this repository's git history.
 
-## [0.1.4] — 2026-12-01 — Shared app shell
+## [0.1.4] — 2026-12-01 — Shared app shell and breakdown
 
-Nothing changes on screen. The header, tab bar, Data panel and offline support now use the shared concatn8 app shell.
+Nothing changes on screen. The header, tab bar, Data panel and offline support now use the shared concatn8 app shell, and Breakdown's display, Grammar and Library use the breakdown module shared with Reibun.
 
 ### Changed
 
@@ -24,6 +24,13 @@ Nothing changes on screen. The header, tab bar, Data panel and offline support n
 - `site/sw.js` uses the shared service worker (concatn8-modules 0.1.4's `sw` module, `js/c8/sw/core.js`) and only
   names Avalon's cache.
 - The phone tab bar's label for screen readers said "Kanji Nexus"; it now says "Avalon".
+- Breakdown's display (sentence line, skeleton, chips, connection threads, logic chart),
+  the Grammar and Library pages, saved sentences and their styles now come from
+  concatn8-modules 0.1.5's `breakdown` module, shared with Reibun. `site/js/engine/c8.js`
+  registers Avalon's engine with it; `config.breakdown` keeps the library's `text` and
+  `tr` fields, so saved sentences and backups load as before. `engine/discourse.js`,
+  `engine/threads.js` and `core/store.js` are gone, and `css/app.css` keeps only the
+  CEFR level colours and Avalon's own sections.
 
 ## [0.1.3] — 2026-12-01 — Family theme
 
