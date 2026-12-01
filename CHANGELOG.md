@@ -10,6 +10,10 @@ number only moves for a milestone called out on purpose.
 Avalon is a fork of [例文 Reibun](https://github.com/ccn8-caleb/reibun) at 0.2.7; Reibun's
 own history is in its repository and in this repository's git history.
 
+## [0.1.8] — 2026-12-01 — Main features tested offline
+
+Nothing changes on screen. The browser tests' offline check now uses Breakdown once online, then again with the network off, so it checks that the main features work offline and not only that the pages open. The Firefox warning about the language model seen while testing offline turned out to come from leaving the page while the model was still loading; with the page left to finish, Breakdown works offline in Firefox, and the tests now check that in every browser. Takes concatn8-modules 0.1.9's copy of the tests.
+
 ## [0.1.7] — 2026-12-01 — Deploy after a tested release
 
 Nothing changes on screen. 0.1.6 reached master but didn't deploy: when the browser tests were skipped because development had already passed the same code, GitHub skipped the deploy job too. The deploy job now runs whenever the build succeeds. This release deploys 0.1.6's changes.
