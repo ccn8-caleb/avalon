@@ -33,6 +33,8 @@ jobs:
         run: |
           test -z "$(gofmt -l tools)" || { gofmt -l tools; echo "::error::gofmt needed"; exit 1; }
           go vet ./tools/avalon
+      - name: Shared modules are unedited
+        run: tools/check-copy.sh site/js/c8
       - name: Lint sample sentences
         run: go run ./tools/avalon lint
       - name: Setup Node

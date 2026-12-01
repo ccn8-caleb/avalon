@@ -2,9 +2,13 @@
 
 English sentence analyzer, forked from 例文 Reibun (`../../japanese-tools/reibun`,
 GitHub ccn8-caleb/reibun). Static, no-build app (vanilla ES modules in `site/`).
-`site/js/core/` and `site/css/base.css` came from Kanji Nexus via Reibun: when changing
-shared pieces (hub, prefs, ui, icons, sw.js, stamp-deploy.sh), check whether the same
-change belongs in Reibun and Kanji Nexus too.
+`site/js/c8/` is a copy of a ccn8-caleb/concatn8-modules release (web-core: util, pwa,
+prefs, ui, icons). **Never edit it here**: change the module there, release it, and copy
+it in with that repository's `tools/vendor.sh site/js/c8`; CI fails on an edited copy
+(`tools/check-copy.sh`). `site/js/c8/config.js` is Avalon's own settings for them.
+The rest of `site/js/core/` and `site/css/base.css` came from Kanji Nexus via Reibun: when
+changing shared pieces (hub, sw.js, stamp-deploy.sh), check whether the same change
+belongs in Reibun and Kanji Nexus too.
 
 Also follow the AI build rules in the private repository `ccn8-caleb/org-philosophy`
 (`ai-build-rules.md`); its `docs/project-conventions.md` holds the branch, version and
