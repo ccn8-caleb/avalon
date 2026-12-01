@@ -1,5 +1,6 @@
-/* Avalon: styles shared by every page (base.css has the theme, header and widgets
-   shared with Kanji Nexus). */
+/* Avalon: styles shared by every page. The concatn8 family theme (js/c8/theme) has
+   the tokens, header and widgets shared with the other apps; css/brand.css has
+   Avalon's colours. */
 
 :root {
   /* Word classes (text colour of each word) */
@@ -21,7 +22,7 @@
   --role-predicate: #0f172a;
   --role-other: #94a3b8;
   --hl-bg: rgba(250, 204, 21, 0.35);
-  --sel-bg: rgba(37, 99, 235, 0.12);
+  --sel-bg: color-mix(in srgb, var(--accent-primary) 12%, transparent);
   --sentence-size: 26px;
 }
 
@@ -43,7 +44,7 @@
   --role-predicate: #f8fafc;
   --role-other: #64748b;
   --hl-bg: rgba(250, 204, 21, 0.25);
-  --sel-bg: rgba(96, 165, 250, 0.2);
+  --sel-bg: color-mix(in srgb, var(--accent-primary) 22%, transparent);
 }
 
 body {
@@ -175,7 +176,7 @@ body {
 .bd-input textarea:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 .bd-input-row {
   display: flex;
@@ -875,7 +876,7 @@ details.structure[open] > summary::before {
 }
 .gr-card:target {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 .gr-card-head {
   display: flex;
@@ -1293,7 +1294,7 @@ details.structure[open] > summary::before {
 }
 .rc-option:hover:not(:disabled) { border-color: var(--accent-primary); }
 .rc-option:disabled { cursor: default; }
-.rc-option.chosen { border-color: var(--accent-primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); }
+.rc-option.chosen { border-color: var(--accent-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 25%, transparent); }
 .rc-option.right { border-color: #16a34a; box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.3); }
 .rc-option.wrong { border-color: #dc2626; box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25); }
 .rc-ev { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

@@ -10,6 +10,19 @@ number only moves for a milestone called out on purpose.
 Avalon is a fork of [例文 Reibun](https://github.com/ccn8-caleb/reibun) at 0.2.7; Reibun's
 own history is in its repository and in this repository's git history.
 
+## [0.1.3] — 2026-12-01 — Family theme
+
+Avalon now has its own accent colour, violet (`#7c3aed`), taken from its icon in the app picker: buttons, the active tab, links, focus rings and selections use it. A thin stripe in the icon's gradient runs under the header, and the page background has a faint violet tint. Everything else stays the same, and matches the other concatn8 apps.
+
+### Changed
+
+- The theme now comes from concatn8-modules 0.1.1 (`site/js/c8/theme/`: `tokens.css`,
+  `base.css` and the Inter font) instead of the app's own `css/base.css` and `fonts/`.
+- `css/brand.css` holds Avalon's colours in that theme.
+- Selection and focus tints in `css/app.css` follow the accent instead of a fixed blue.
+- `tools/check-copy.sh` refreshed from concatn8-modules 0.1.1, so stray CSS and font
+  files in the copy are caught too.
+
 ## [0.1.2] — 2026-12-01 — Shared web core
 
 ### Changed
