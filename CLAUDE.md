@@ -6,6 +6,11 @@ GitHub ccn8-caleb/reibun). Static, no-build app (vanilla ES modules in `site/`).
 shared pieces (hub, prefs, ui, icons, sw.js, stamp-deploy.sh), check whether the same
 change belongs in Reibun and Kanji Nexus too.
 
+Also follow the AI build rules in the private repository `ccn8-caleb/org-philosophy`
+(`ai-build-rules.md`); its `docs/project-conventions.md` holds the branch, version and
+changelog conventions this repository shares with the other concatn8 projects. If this
+session can't read that repository, say so before starting.
+
 - Git: `origin` is ccn8-caleb/avalon (a standalone repo that keeps Reibun's history), `upstream` is Reibun (push disabled).
   Never push Avalon work to Reibun.
 - Engine (`site/js/engine/`) is pure and tested under Node with the real language model
