@@ -10,6 +10,21 @@ number only moves for a milestone called out on purpose.
 Avalon is a fork of [例文 Reibun](https://github.com/ccn8-caleb/reibun) at 0.2.7; Reibun's
 own history is in its repository and in this repository's git history.
 
+## [0.1.4] — 2026-12-01 — Shared app shell
+
+Nothing changes on screen. The header, tab bar, Data panel and offline support now use the shared concatn8 app shell.
+
+### Changed
+
+- The page shell (`site/js/core/hub.js`: nav, tab bar, ⋯ sheet, Data panel frame,
+  version footer and update notice) now comes from concatn8-modules 0.1.4's `shell`
+  module, copied into `site/js/c8/shell/`. The pages, version and credits moved to
+  `shell` in `site/js/c8/config.js`; `hub.js` keeps Avalon's backup, restore and erase
+  blocks and loads the store.
+- `site/sw.js` uses the shared service worker (concatn8-modules 0.1.4's `sw` module, `js/c8/sw/core.js`) and only
+  names Avalon's cache.
+- The phone tab bar's label for screen readers said "Kanji Nexus"; it now says "Avalon".
+
 ## [0.1.3] — 2026-12-01 — Family theme
 
 Avalon now has its own accent colour, violet (`#7c3aed`), taken from its icon in the app picker: buttons, the active tab, links, focus rings and selections use it. A thin stripe in the icon's gradient runs under the header, and the page background has a faint violet tint. Everything else stays the same, and matches the other concatn8 apps.
