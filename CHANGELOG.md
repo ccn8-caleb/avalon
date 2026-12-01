@@ -10,6 +10,23 @@ number only moves for a milestone called out on purpose.
 Avalon is a fork of [例文 Reibun](https://github.com/ccn8-caleb/reibun) at 0.2.7; Reibun's
 own history is in its repository and in this repository's git history.
 
+## [0.1.5] — 2026-12-01 — Browser tests
+
+Nothing changes on screen. Every push and pull request now checks Avalon in Chromium, Chrome, Edge, Firefox and WebKit (the engine in Safari), at desktop size and as an Android phone and an iPhone, and a deploy only goes out when they pass. Real Safari runs once a week on macOS.
+
+### Added
+
+- The concatn8 browser tests (concatn8-modules 0.1.6's `browsers` module), copied into
+  `tests/c8/browsers/`, with Avalon's pages and steps in `tests/browsers.json`. They
+  cover all three pages: a sentence is broken down with pattern chips and the grammar catalog loads, and the language switch. Every page must also open offline after one visit, and the manifest must meet the install rules.
+- A `browsers` job in the deploy workflow, which the build needs, and a weekly
+  `safari.yml` for real Safari.
+
+### Changed
+
+- `tools/check-copy.sh` refreshed from concatn8-modules 0.1.6: it ignores the browser
+  tests' installed `node_modules`. CI checks `tests/c8` too.
+
 ## [0.1.4] — 2026-12-01 — Shared app shell and breakdown
 
 Nothing changes on screen. The header, tab bar, Data panel and offline support now use the shared concatn8 app shell, and Breakdown's display, Grammar and Library use the breakdown module shared with Reibun.
