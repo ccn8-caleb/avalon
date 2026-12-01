@@ -19,6 +19,11 @@ own history is in its repository and in this repository's git history.
   0.1.0, copied into `site/js/c8/`), the same code Reibun uses, instead of Avalon's own
   copies. Nothing changes on screen, and your language and theme choices carry over.
 
+### Build
+
+- Deploys are stamped by `bh static stamp` from build-helpers 0.1.2 instead of this
+  repository's own `tools/stamp-deploy.sh`, which is gone. The deployed files are the same.
+
 ## [0.1.1] — 2026-11-29 — concatn8 app picker
 
 ### Added

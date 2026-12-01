@@ -1,5 +1,5 @@
 # Scratch output from tools/wink/bundle.sh runs in a temp dir; nothing here is built
-# at deploy time except the stamp (tools/stamp-deploy.sh), which runs on a copy.
+# at deploy time except the stamp (`bh static stamp` in CI), which runs on a copy.
 node_modules/
 
 .DS_Store
