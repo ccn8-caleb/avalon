@@ -9,10 +9,10 @@
 // Data actions (e.g. a future sync plugin) register with registerDataAction().
 
 import { store } from './store.js';
-import { t, tr, isEn, setLang, getLang, toggleTheme, onPrefsChange, applyStaticText } from './prefs.js';
-import { toast, openModal, closeModal, initTooltips } from './ui.js';
-import { registerServiceWorker, installAvailable, promptInstall, onInstallAvailable } from './pwa.js';
-import { icon, hydrateIcons } from './icons.js';
+import { t, tr, isEn, setLang, getLang, toggleTheme, onPrefsChange, applyStaticText } from '../c8/web-core/prefs.js';
+import { toast, openModal, closeModal, initTooltips } from '../c8/web-core/ui.js';
+import { registerServiceWorker, installAvailable, promptInstall, onInstallAvailable } from '../c8/web-core/pwa.js';
+import { icon, hydrateIcons } from '../c8/web-core/icons.js';
 import { mountSharedAppPicker } from './concatn8-apps.js';
 import { APP_VERSION, BUILD, CHANGELOG_URL, versionLabel } from './version.js';
 

@@ -4,8 +4,8 @@
 // the way Reibun shows furigana.
 // Shared by the Breakdown and Grammar pages. Everything is escaped here.
 
-import { escapeHtml as esc } from '../core/util.js';
-import { t, tr } from '../core/prefs.js';
+import { escapeHtml as esc } from '../c8/web-core/util.js';
+import { t, tr } from '../c8/web-core/prefs.js';
 import { KINDS, showsBase, joinTokens } from '../engine/tokens.js';
 import { ROLES, CONNECTORS } from '../engine/roles.js';
 import { summarize } from '../engine/verbgroup.js';

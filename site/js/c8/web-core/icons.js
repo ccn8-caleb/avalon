@@ -10,6 +10,7 @@
 //
 // In markup:  <span data-icon="search"></span>   (filled in by hydrateIcons())
 // In JS:      icon('search')
+// An app adds its own icons with registerIcons({ name: '<path …/>' }) before first use.
 
 const ICONS = {
   map: '<path d="m10.586 5.414-5.172 5.172"/><path d="m18.586 13.414-5.172 5.172"/><path d="M6 12h12"/><circle cx="12" cy="20" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="4" cy="12" r="2"/>', // waypoints
@@ -65,6 +66,18 @@ const ICONS = {
   arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', // arrow-right
   structure: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>', // network
 };
+
+// Adds an app's own icons. A name that's already taken is an error, so an app can't
+// silently change an icon every app shares.
+export function registerIcons(extra) {
+  for (const [name, inner] of Object.entries(extra)) {
+    if (name in ICONS) throw new Error(`icon already defined: ${name}`);
+    ICONS[name] = inner;
+  }
+}
+
+// Every icon name, shared and app-added (for pickers and the playground).
+export const iconNames = () => Object.keys(ICONS);
 
 export function icon(name, { cls = '' } = {}) {
   const inner = ICONS[name];

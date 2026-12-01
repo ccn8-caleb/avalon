@@ -6,9 +6,9 @@
 // that the example still triggers its pattern).
 
 import { initPage } from '../core/hub.js';
-import { t, tr, onPrefsChange } from '../core/prefs.js';
-import { icon } from '../core/icons.js';
-import { escapeHtml as esc, fold, debounce } from '../core/util.js';
+import { t, tr, onPrefsChange } from '../c8/web-core/prefs.js';
+import { icon } from '../c8/web-core/icons.js';
+import { escapeHtml as esc, fold, debounce } from '../c8/web-core/util.js';
 import { PATTERNS, GROUPS, LEVELS, LOGIC } from '../engine/patterns.js';
 import { levelBadge, logicBadge } from './render.js';
 import { analyze, onTokenizerState } from '../engine/tokenizer.js';

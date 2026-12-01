@@ -5,10 +5,10 @@
 // Deep link: index.html?s=<text> analyses <text> on load.
 
 import { initPage } from '../core/hub.js';
-import { t, tr, onPrefsChange } from '../core/prefs.js';
-import { toast, isTyping, isCompact } from '../core/ui.js';
-import { icon, hydrateIcons } from '../core/icons.js';
-import { escapeHtml as esc, debounce } from '../core/util.js';
+import { t, tr, onPrefsChange } from '../c8/web-core/prefs.js';
+import { toast, isTyping, isCompact } from '../c8/web-core/ui.js';
+import { icon, hydrateIcons } from '../c8/web-core/icons.js';
+import { escapeHtml as esc, debounce } from '../c8/web-core/util.js';
 import { joinTokens } from '../engine/tokens.js';
 import { STORAGE_KEYS } from '../core/constants.js';
 import { BUILD } from '../core/version.js';

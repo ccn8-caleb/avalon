@@ -2,9 +2,18 @@
 
 English sentence analyzer, forked from 例文 Reibun (`../../japanese-tools/reibun`,
 GitHub ccn8-caleb/reibun). Static, no-build app (vanilla ES modules in `site/`).
-`site/js/core/` and `site/css/base.css` came from Kanji Nexus via Reibun: when changing
-shared pieces (hub, prefs, ui, icons, sw.js, stamp-deploy.sh), check whether the same
-change belongs in Reibun and Kanji Nexus too.
+`site/js/c8/` is a copy of a ccn8-caleb/concatn8-modules release (web-core: util, pwa,
+prefs, ui, icons). **Never edit it here**: change the module there, release it, and copy
+it in with that repository's `tools/vendor.sh site/js/c8`; CI fails on an edited copy
+(`tools/check-copy.sh`). `site/js/c8/config.js` is Avalon's own settings for them.
+The rest of `site/js/core/` and `site/css/base.css` came from Kanji Nexus via Reibun: when
+changing shared pieces (hub, sw.js), check whether the same change
+belongs in Reibun and Kanji Nexus too.
+
+Also follow the AI build rules in the private repository `ccn8-caleb/org-philosophy`
+(`ai-build-rules.md`); its `docs/project-conventions.md` holds the branch, version and
+changelog conventions this repository shares with the other concatn8 projects. If this
+session can't read that repository, say so before starting.
 
 - Git: `origin` is ccn8-caleb/avalon (a standalone repo that keeps Reibun's history), `upstream` is Reibun (push disabled).
   Never push Avalon work to Reibun.
@@ -25,6 +34,9 @@ change belongs in Reibun and Kanji Nexus too.
   positives, not just the examples (tests/engine.test.mjs has a `NOT` table for these).
 - Tooling is Go (`tools/avalon`), stdlib only. Run `gofmt` and `go vet`. Exception:
   `tools/wink/bundle.sh` uses npm + esbuild to rebuild the vendored model.
+- Deploy: CI stamps the site with `bh static stamp` and checks the changelog with
+  `bh static version-check` (ccn8-caleb/build-helpers; `BH_VERSION` in the workflow pins
+  the release). To try a stamp locally, run it on a copy of `site/`, never the working tree.
 - Versioning: patch bump per release (0.1.1, 0.1.2, …) in `site/js/core/version.js`
   plus a `## [x.y.z]` entry in CHANGELOG.md (CI enforces). Minor bumps only when the
   user calls a milestone.

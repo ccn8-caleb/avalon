@@ -10,6 +10,20 @@ number only moves for a milestone called out on purpose.
 Avalon is a fork of [例文 Reibun](https://github.com/ccn8-caleb/reibun) at 0.2.7; Reibun's
 own history is in its repository and in this repository's git history.
 
+## [0.1.2] — 2026-12-01 — Shared web core
+
+### Changed
+
+- **Shared code:** language and theme preferences, the install prompt and service worker,
+  toasts and dialogs, icons and small helpers now come from concatn8-modules (web-core
+  0.1.0, copied into `site/js/c8/`), the same code Reibun uses, instead of Avalon's own
+  copies. Nothing changes on screen, and your language and theme choices carry over.
+
+### Build
+
+- Deploys are stamped by `bh static stamp` from build-helpers 0.1.2 instead of this
+  repository's own `tools/stamp-deploy.sh`, which is gone. The deployed files are the same.
+
 ## [0.1.1] — 2026-11-29 — concatn8 app picker
 
 ### Added

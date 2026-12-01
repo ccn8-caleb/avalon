@@ -2,10 +2,10 @@
 // Breakdown; edits save as you type; delete has undo.
 
 import { initPage, breakdownUrl } from '../core/hub.js';
-import { t, onPrefsChange } from '../core/prefs.js';
-import { toast } from '../core/ui.js';
-import { icon } from '../core/icons.js';
-import { escapeHtml as esc, fold, debounce } from '../core/util.js';
+import { t, onPrefsChange } from '../c8/web-core/prefs.js';
+import { toast } from '../c8/web-core/ui.js';
+import { icon } from '../c8/web-core/icons.js';
+import { escapeHtml as esc, fold, debounce } from '../c8/web-core/util.js';
 
 const { store } = await initPage('library');
 
