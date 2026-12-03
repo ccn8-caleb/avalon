@@ -1,0 +1,315 @@
+# Sentences for the consistency checks (tests/invariants.test.mjs): unlabelled, so
+# nothing here says what the right breakdown is. Each line is run through the analyzer
+# and checked for breakdowns that contradict themselves, plus every pattern's example,
+# every sample and every gold sentence. Add sentences of any kind, especially ones that
+# have gone wrong before. Lines starting with # are comments.
+
+# Everyday statements
+I usually get up at seven.
+My parents live in a small village near the coast.
+The shop opens at nine and closes at six.
+We had pizza for dinner last night.
+She speaks three languages fluently.
+He has worked here since 2015.
+They were playing football when it started to rain.
+Our neighbours are moving to Canada next month.
+The meeting has been cancelled.
+Nobody knows the answer.
+Everyone enjoyed the party.
+The keys are on the kitchen table.
+I've never been to Japan.
+She's been waiting for an hour.
+We'll see you tomorrow.
+You'd better hurry.
+I'd rather stay at home.
+He's got two brothers.
+I'm not sure what to do.
+It's getting dark.
+
+# Questions
+Have you ever eaten sushi?
+Why are you laughing?
+How long have you lived here?
+Which bus goes to the station?
+Who wrote this letter?
+Would you like some tea?
+Is there a bank near here?
+Does she know about the party?
+What time does the film start?
+You're coming tomorrow, aren't you?
+
+# Imperatives and exclamations
+Turn left at the lights.
+Don't forget your umbrella.
+Let's go to the beach.
+What a beautiful day!
+Be careful!
+
+# Clauses
+The woman who lives next door is a doctor.
+This is the house where I was born.
+The reason why he left is unclear.
+I know that you are busy.
+She asked me whether I was hungry.
+He told me that he would be late.
+When I was a child, I lived in Spain.
+I will call you as soon as I arrive.
+Unless you hurry, you will miss the train.
+Even though it was cold, we swam in the lake.
+She smiled as if nothing had happened.
+I left early so that I could catch the bus.
+The film was so boring that I fell asleep.
+He was too tired to walk.
+She is old enough to vote.
+Having finished my homework, I went out.
+Written in 1850, the book is still popular.
+The man sitting by the window is my teacher.
+The more you practise, the better you get.
+
+# Verbs and voice
+I stopped smoking two years ago.
+I stopped to buy some milk.
+She remembered to lock the door.
+He avoided answering the question.
+They let us stay up late.
+I had my hair cut yesterday.
+The car needs washing.
+It is said that he is very rich.
+The letter was written by my grandmother.
+The road will be repaired next week.
+The results have been published.
+Mistakes were made.
+He got lost in the forest.
+She got married last year.
+
+# Modals, conditionals, wishes
+You might be right.
+She can't have finished already.
+They must have left early.
+You don't have to come.
+I could swim when I was five.
+If I were you, I would apologise.
+If she had studied, she would have passed.
+If you see him, tell him to call me.
+I wish I could fly.
+I wish you would stop talking.
+If only I had listened.
+It's time we went home.
+
+# Emphasis and linking words
+Never have I seen such a mess.
+Rarely do we eat out.
+What I need is a holiday.
+It was in Paris that they met.
+I do like your shoes.
+Moreover, the hotel was expensive.
+In conclusion, the plan worked.
+For example, apples are rich in vitamins.
+On the other hand, it is cheap.
+As a result, the game was cancelled.
+
+# Words that are often tagged wrongly
+Time flies like an arrow.
+Fruit flies like a banana.
+The old man the boat.
+The horse raced past the barn fell.
+I saw her duck.
+Last week was busy.
+Yesterday was my birthday.
+Today is Monday.
+I have had enough.
+He had had a long day.
+I'm used to it.
+I used to smoke.
+Paper is used to make books.
+I'm looking forward to the weekend.
+She went to bed early.
+I object to paying so much.
+
+# Odd input: these must not break anything
+Hello.
+Yes!
+OK.
+Thanks a lot.
+London, 1998.
+Chapter 3
+1, 2, 3, go!
+"Stop!" she shouted.
+He said, "I'm tired."
+I bought eggs, milk, bread and cheese.
+Visit https://example.com for more.
+I LOVE THIS SONG.
+i dont know
+This sentence goes on and on, with many commas, clauses and asides, because the writer, who was tired, could not decide where to stop, so it kept going until, finally, it ended.
+😀 That was fun.
+
+# Harder, level 1: everyday sentences
+My brother plays the guitar every evening.
+There are three apples in the bowl.
+Can you help me with my bag?
+I don't like coffee, but I love tea.
+She gave her mother a present.
+We are going to visit our grandparents on Sunday.
+The children were sleeping when we got home.
+Where did you buy that jacket?
+He is taller than his father.
+This is the best pizza in town.
+I have lived here for ten years.
+Please sit down.
+How much does this cost?
+They didn't come to the party.
+My sister can speak French very well.
+Tom and Anna are getting married in June.
+The dog is under the table.
+I was born in 1990.
+Open the window, please.
+It rained all day yesterday.
+
+# Harder, level 2: intermediate grammar
+I've been learning English since I moved to London.
+The book that you lent me was really interesting.
+If it rains tomorrow, we'll stay at home.
+She told me she had already seen the film.
+I'm thinking of changing my job.
+He asked me where I lived.
+Although he was tired, he kept working.
+The window was broken by the children.
+You should have told me earlier.
+I used to play tennis when I was younger.
+By the time we arrived, the film had started.
+She is the woman whose car was stolen.
+I'm looking for someone who can fix my computer.
+Do you know what time the train leaves?
+We decided not to go out because of the weather.
+He must be at home, because the lights are on.
+I'd like you to meet my friend Sarah.
+It's too cold to go swimming.
+She has been working here for five years.
+What would you do if you won the lottery?
+The students were asked to write an essay.
+I can't afford to buy a new car.
+Not only is he rich, but he is also kind.
+The more I read, the less I understand.
+They made me wait for an hour.
+
+# Harder, level 3: inversion, clefts, perfect infinitives
+Had I known about the problem, I would have helped.
+Little did they know that the house was haunted.
+The proposal, which was rejected last year, has been revised.
+What surprised me most was how calm she remained.
+It is essential that every student attend the meeting.
+She denied having taken the money.
+The data suggest that the policy has failed.
+No sooner had we sat down than the phone rang.
+The report is believed to have been written by an expert.
+Were it not for your help, we would have failed.
+Despite having been warned, he went ahead anyway.
+The man I thought was my friend betrayed me.
+I would rather you didn't smoke in here.
+Whatever you decide, I will support you.
+Seldom have I seen such dedication.
+Being a doctor, she knew what to do.
+The issue isn't whether we can afford it but whether we should.
+She is said to have been living abroad for years.
+Under no circumstances should you open this door.
+He talks as though he owned the place.
+Only after the meeting did I realise my mistake.
+So tired was she that she fell asleep at her desk.
+The children, having eaten, went out to play.
+It was not until midnight that he came home.
+Such was his anger that nobody dared to speak.
+
+# Harder, level 4: long, formal and spoken sentences
+Researchers have found that people who sleep less than six hours a night are more likely to catch colds.
+The government, which had promised to cut taxes, announced yesterday that it would raise them instead.
+Having lived in Tokyo for ten years, she speaks Japanese fluently and understands the culture well.
+If the results are confirmed, the drug could be available within two years.
+Neither the manager nor the staff were aware of the problem.
+She not only wrote the song but also produced it.
+The longer you wait, the harder it gets.
+I'd have called you if I'd known you were in town.
+Gonna grab a coffee, want one?
+He said he'd be here by noon, but he hasn't arrived yet.
+The book, written in 1920 and translated into twenty languages, remains popular today.
+Whoever finds the key will get a reward.
+Not a single person came to the meeting.
+"Where are you going?" she asked.
+You can either stay here or come with us.
+It's not that I don't like him; it's just that we have nothing in common.
+The fact that he lied surprised everyone.
+Both my parents work in a hospital.
+I've got to go now.
+There's no point in arguing about it.
+
+# Probes added while fixing the levels above
+Does that work?
+Does this book cost much?
+What would you do?
+That song is great.
+I know that dogs bark.
+I know which bus goes there.
+The man whose dog I found thanked me.
+It is a pity that he left.
+She was such a nice person that everyone liked her.
+Had it not been for the rain, we would have won.
+Had I not seen it, I would not have believed it.
+Should you not need it, return it.
+Should you need help, call me.
+If it rains, bring an umbrella.
+When you arrive, call me.
+I don't know if he is coming.
+Ask her if she wants tea.
+Let me know if you need anything.
+I wonder whether he will come.
+The question is whether we can win.
+Whether you like it or not, you have to go.
+I'll see if I can help.
+Yes, I can.
+She will.
+Come in here.
+I have lived here until now.
+What are you looking at?
+She walked past.
+Will there be food?
+Are there any questions?
+I will be there tomorrow.
+He asked me for help.
+I paid for the tickets.
+It depends on the weather.
+She listens to music every day.
+I told him never to come back.
+They went shopping.
+This is for you.
+What happened to you?
+What they gave us was useless.
+The sooner, the better.
+I like the bigger one.
+He runs faster than me.
+See you later.
+My brother, a doctor, works in London.
+Yesterday, my friend, Tom, called me.
+Apples, oranges and bananas are fruit.
+When I got home, tired and hungry, I went to bed.
+The news that he had died shocked us.
+I will sing and dance.
+She has washed and dried the dishes.
+Sit down and listen.
+He can sing and he dances well.
+The window was opened and cleaned.
+She will both sing and dance.
+I'm gonna leave.
+I gotta go.
+Have a seat.
+Have fun!
+Do your homework.
+We have nothing in common.
+He did it on purpose.
+I'll be there at least once.
+The dogs bark loudly.
+My shoes cost a lot.
+She is taller than her brother is.
+I have known her since we were children.
+We left before the film ended.
+After the party ended, we went home.
+You may as well ask.
+I like swimming and running.

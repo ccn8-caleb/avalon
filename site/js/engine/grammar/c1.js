@@ -1,7 +1,8 @@
 // CEFR C1 grammar.
 
-import { P, T, NEG, BE, ING, BASE, PP, COMPARATIVE, ifClause } from './common.js';
+import { P, T, GAP, NEG, BE, ING, BASE, PP, COMPARATIVE, ifClause } from './common.js';
 
+const EVER = ['whatever', 'whoever', 'wherever', 'whenever', 'whichever'];
 const SUBJ = { pos: ['PRON', 'PROPN', 'DET', 'NOUN'] };
 
 export default [
@@ -19,7 +20,9 @@ export default [
   P('negative-inversion', 'C1', 'Inversion after negative adverbials', 'Emphatic word order after never, rarely, not only, hardly, no sooner…: Never have I seen such a mess.', '否定語句の後の倒置（Never have I… / Not only did…）。', [{ alt: [[T('not only', 'no sooner', 'only then', 'only when', 'only after', 'only by', 'not until', 'under no circumstances', 'at no time', 'on no account', 'in no way', 'little', 'never', 'rarely', 'seldom', 'hardly', 'scarcely', 'nowhere')]] }, { gap: 3 }, { pos: 'AUX', not: { s: 'to' } }, SUBJ], {
     group: 'emphasis', initial: true, statement: true, ex: 'Never have I seen such a beautiful sunset.',
   }),
-  P('it-cleft', 'C1', 'Cleft sentences (It is … that)', 'Putting one part in focus: It was Tom who broke the window.', '強調構文（It is … that / who）: 強調したい部分を It is と that の間に置く。', [{ s: 'it' }, { b: 'be' }, { not: { pos: ['ADJ', 'ADV', 'PART', 'VERB'] } }, { gap: 5 }, { s: ['that', 'who'] }, { not: { pos: 'ADJ' } }], {
+  P('it-cleft', 'C1', 'Cleft sentences (It is … that)', 'Putting one part in focus: It was Tom who broke the window.', '強調構文（It is … that / who）: 強調したい部分を It is と that の間に置く。', null, {
+    // the cleft found by roles.js (not It is a pity that…, where that opens the real subject)
+    clause: (c) => !!c.roleInfo.cleft,
     group: 'emphasis', ex: 'It was my sister who told me the news.',
   }),
   P('wh-cleft', 'C1', 'Cleft sentences (What … is)', 'Focusing with what: What I need is a holiday.', '強調構文（What … is）: 「〜なのは…だ」。', [{ s: ['what', 'all'] }, { gap: 6 }, { b: 'be', pos: 'AUX' }], {
@@ -40,7 +43,9 @@ export default [
   P('perfect-participle', 'C1', 'Having + past participle', 'A completed action before the main one: Having finished the report, she went home.', '完了分詞構文（Having＋過去分詞）: 〜し終えてから。', [{ s: 'having' }, { s: 'not', opt: true }, { s: 'been', opt: true }, PP], {
     group: 'linking', initial: true, ex: 'Having finished her work, she went home.',
   }),
-  P('no-matter', 'C1', 'no matter / whatever / however', 'Whatever the situation: No matter how hard I try, I can’t do it.', '「たとえ何（どんなに）〜でも」（no matter how / whatever / however）。', [{ alt: [[T('no matter')], [{ s: ['whatever', 'whoever', 'wherever', 'whenever', 'whichever'] }], [{ s: 'however' }, { pos: ['ADJ', 'ADV'] }]] }], {
+  P('no-matter', 'C1', 'no matter / whatever / however', 'Whatever the situation: No matter how hard I try, I can’t do it.', '「たとえ何（どんなに）〜でも」（no matter how / whatever / however）。', [{ alt: [[T('no matter')], [{ s: EVER }, GAP(6), { s: ',' }], [{ s: ',' }, { s: EVER }], [{ s: 'however' }, { pos: ['ADJ', 'ADV'] }]] }], {
+    // whatever / whoever only when set off by a comma (Whatever happens, …; …, whatever
+    // happens): Whoever wins gets a prize and Take whatever you want aren't "no matter"
     group: 'linking', ex: 'No matter how hard I try, I cannot understand him.',
   }),
   P('might-as-well', 'C1', 'might / may as well', 'There is no better option: We might as well go home.', '「〜したほうがましだ・〜してもいい」（might as well）。', [{ s: ['might', 'may'] }, { s: 'as' }, { s: 'well' }, BASE], {

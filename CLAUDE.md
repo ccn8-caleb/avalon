@@ -38,6 +38,13 @@ session can't read that repository, say so before starting.
   `grammar/logic.js`; connectives carry theirs inline and use `initial`.
   After changes, run unrelated sentences through the analyzer and look for false
   positives, not just the examples (tests/engine.test.mjs has a `NOT` table for these).
+- Breakdown must not state false things. `tests/gold.json` holds hand-checked
+  breakdowns (`node tests/gold.mjs "…"` prints one to start from; check every line,
+  never paste output unchecked) and `tests/invariants.test.mjs` checks every sentence
+  in `tests/corpus.txt` for self-contradicting claims. When a gold entry fails after an
+  engine change, decide which breakdown is right before updating it. A known error
+  gets the right answer plus `todo`, not the wrong answer. README "Checking that
+  breakdowns are right" has the details.
 - Tooling is Go (`tools/avalon`), stdlib only. Run `gofmt` and `go vet`. Exception:
   `tools/wink/bundle.sh` uses npm + esbuild to rebuild the vendored model.
 - Deploy: CI stamps the site with `bh static stamp` and checks the changelog with

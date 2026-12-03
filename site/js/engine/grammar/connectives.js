@@ -13,7 +13,12 @@ export default [
   C('on-the-other-hand', 'On the other hand', 'Introduces the opposite side of a point.', '一方で（別の側面）。', ['on the other hand', 'in contrast', 'by contrast', 'conversely'], 'contrast', 'Cities are exciting. On the other hand, they can be very noisy.'),
   C('nevertheless', 'Nevertheless / Nonetheless', 'Even so: the point stands despite what was said.', 'それにもかかわらず。', ['nevertheless', 'nonetheless', 'even so', 'still', 'all the same'], 'concession', 'The hotel was old. Nevertheless, we had a great time.'),
   C('admittedly', 'Admittedly / Of course', 'Grants a point before arguing against it.', '確かに（譲歩して認める）。', ['admittedly', 'granted', 'of course', 'certainly', 'it is true that'], 'concession', 'Admittedly, the car is expensive, but it is very reliable.'),
-  C('therefore', 'Therefore / As a result', 'What follows from what was said.', 'したがって・その結果。', ['therefore', 'as a result', 'consequently', 'thus', 'hence', 'accordingly', 'for this reason', 'so'], 'result', 'He missed the train. As a result, he was late for work.'),
+  C('therefore', 'Therefore / As a result', 'What follows from what was said.', 'したがって・その結果。', ['therefore', 'as a result', 'consequently', 'thus', 'hence', 'accordingly', 'for this reason', 'so'], 'result', 'He missed the train. As a result, he was late for work.', {
+    // ", so we stayed" is so-result's: hidden where that covers it
+    generic: true,
+    // not So tired was she… / So many people came (so + adjective or adverb)
+    steps: [{ alt: [[T('therefore', 'as a result', 'consequently', 'thus', 'hence', 'accordingly', 'for this reason')], [{ s: 'so' }, { not: { pos: ['ADJ', 'ADV'] } }]] }],
+  }),
   C('moreover', 'Moreover / Furthermore', 'Adds a further point, often a stronger one.', 'さらに（追加）。', ['moreover', 'furthermore', 'in addition', 'additionally', 'besides', 'what is more', "what's more", 'also'], 'addition', 'The flat is cheap. Moreover, it is close to the station.'),
   C('for-example', 'For example', 'Gives an example or evidence.', '例えば。', ['for example', 'for instance', 'to illustrate', 'such as'], 'example', 'Fruit is good for you. For example, oranges contain a lot of vitamins.'),
   C('in-other-words', 'In other words', 'Restates the point more simply.', '言い換えれば・つまり。', ['in other words', 'that is', 'that is to say', 'namely', 'put simply', 'to put it another way'], 'rephrase', 'He is a vegan. In other words, he does not eat any animal products.'),

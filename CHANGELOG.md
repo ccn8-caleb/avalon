@@ -10,6 +10,32 @@ number only moves for a milestone called out on purpose.
 Avalon is a fork of [例文 Reibun](https://github.com/ccn8-caleb/reibun) at 0.2.7; Reibun's
 own history is in its repository and in this repository's git history.
 
+## [0.1.9] — 2026-12-03 — More reliable breakdowns
+
+Breakdown now gets a number of common sentences right that it used to explain wrongly, and every engine change is checked against hand-checked breakdowns, so a fix in one place can't quietly break another.
+
+### Fixed
+
+- **Tenses:** *I have had enough* is the present perfect (was present simple), *He got fired* and *got lost* are get-passives, and *Paper is used to make books* is a passive, not the *used to* past habit.
+- **I'm:** now read as *I* + *am*. It was treated as a noun, which broke the rest of the sentence (*I'm looking forward to seeing you*, *I'm not sure what to do*).
+- **be used to / adjective + preposition:** *I'm used to the noise*, *afraid of dogs*, *good at maths*, *happy to help*, *too tired to walk*: the phrase after the adjective is shown as completing it (a new role, *Completes adjective*), not as a place, direction or passive.
+- **Clauses:** *Had I known, I would have stayed* is a condition, not something known. In *What she said surprised everyone*, the what-clause is the subject. *This is the best film I have ever seen* shows its relative clause. *Whatever happens, …* is a concession. *Take whatever you want* is no longer an indirect question.
+- **Subjects and times:** *Time flies* and *Last week was busy* have their subjects. *By next year* is a time, not a means. *more time* is an object. *a holiday* after *is* is a complement. *tomorrow* is a time and *here* / *there* a place.
+- **Chips that shouldn't have appeared:** *do-questions* on *Never have I… / Rarely do we…*, *therefore* on *, so*, *to-purpose* on *went to bed*, *think-that* on *know where…*, *verb-to* after adjectives and on *know what to do*, *no matter* on *Whoever wins gets a prize*.
+- **I had my hair cut** shows *have something done*, and *There are two cats sleeping* is no longer read as a question.
+- **Inversion:** *Little did they know…*, *No sooner had we sat down than…*, *Not only is he rich…*, *So tired was she that…*, *Such was his anger that…*, *Were it not for…* and *Had it not been for…* find their subject and verb. *What would you do if…?* keeps its *would* (and shows the second conditional).
+- **Clefts and result clauses:** in *It was John who…* and *It was not until midnight that…* the clause puts the part before it in focus; it no longer claims to describe it (no *relative clause* chip). The result clause in *so … that* and *such … that* is linked as a result, not shown as something said. In *It is a pity that he left*, the that-clause is the real subject.
+- **Clauses:** *I don't know if he's coming* and *Ask her if she wants tea* are questions being asked, not conditions. *I wonder whether…* is read at all (*whether* was taken as a preposition). *the fact that he lied* says what the fact is. *Whoever finds the key will get a reward* and *What surprised me most was…* have the right subject. *the woman whose car was stolen* is a relative clause.
+- **Subjects across commas:** *The government, which had promised to cut taxes, announced…*, *The book, written in 1920 and translated…, remains…* and *My brother, a doctor, works…* keep their subject.
+- **Verbs that share a helper:** in *has washed and dried*, *will sing and dance* and *can either stay or come*, the second verb shares the first's tense; *Sit down and listen* is two imperatives. *to have been written*, *having been warned*, *not to go* and *might as well* are each one verb group.
+- **Tagging slips fixed at the source:** *How much does this cost?*, *Does that work?*, *That song is great*, *I know that dogs bark*, *Both my parents work…*, *I'd like…*, *your help*, *speak French*, *near here*, *raced past the barn*, *went out to play*, *asked for help*, *gonna*, *Have a seat*, *If it rains, bring an umbrella*.
+- **Roles:** *looking for someone*, *listen to music* and *depends on the weather* show the phrase completing the verb, not a purpose, direction or place. *in common*, *at least*, *on purpose* and *under no circumstances* aren't places. *But for your help* shows a new role, *Condition*. *a present* is a thing, not a time.
+- **More chips that shouldn't have appeared:** *although* on *as though*, *therefore* on *So tired was she…*, *contact clause* on *whose*, *think-that* on *know which bus…*, *to-purpose* on *decided not to go* and *is believed to have…*, *participle clause* on *go swimming*, *zero/first conditional* on *I don't know if…*, *may/might* on *might as well*, *should* on *Should you need help*, *comparative* on *No sooner*.
+
+### Added
+
+- **Checks for wrong breakdowns:** a gold set of 119 sentences whose breakdowns have been checked line by line (4 of them known problems, recorded with the right answer), and consistency checks that run over a corpus of about 280 sentences, from everyday ones to inversion, clefts and long formal sentences, plus odd input (README: "Checking that breakdowns are right").
+
 ## [0.1.8] — 2026-12-01 — Main features tested offline
 
 Nothing changes on screen. The browser tests' offline check now uses Breakdown once online, then again with the network off, so it checks that the main features work offline and not only that the pages open. The Firefox warning about the language model seen while testing offline turned out to come from leaving the page while the model was still loading; with the page left to finish, Breakdown works offline in Firefox, and the tests now check that in every browser. Takes concatn8-modules 0.1.9's copy of the tests.
