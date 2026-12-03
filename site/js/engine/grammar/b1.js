@@ -42,7 +42,7 @@ export default [
   }),
   P('relative-clause', 'B1', 'Relative clauses (who / which / that)', 'A clause describing a noun: the man who lives next door, the book that I read.', '関係詞節: 名詞の後に who / which / that で説明を加える。', null, {
     group: 'clauses', ex: 'The woman who lives next door is a doctor.',
-    clause: (c, m, chunks) => c.role === 'modifier' && c.roleInfo.clause && ['who', 'which', 'that', 'whom'].includes(introOf(c, chunks)?.tokens[0].lower) && chunks[introOf(c, chunks).id - 1]?.tokens.slice(-1)[0].surface !== ',',
+    clause: (c, m, chunks) => c.role === 'modifier' && c.roleInfo.clause && !c.roleInfo.content && ['who', 'which', 'that', 'whom'].includes(introOf(c, chunks)?.tokens[0].lower) && chunks[introOf(c, chunks).id - 1]?.tokens.slice(-1)[0].surface !== ',',
   }),
   P('relative-where', 'B1', 'Relative clauses (where / when / whose)', 'Describing a place (where), a time (when) or a possessor (whose): the town where I grew up.', '関係副詞 where / when、所有の whose。', null, {
     group: 'clauses', ex: 'This is the town where I grew up.',
@@ -58,12 +58,13 @@ export default [
   }),
   P('think-that', 'B1', 'think / know / hope (that) …', 'Verbs followed by a that-clause (that can be left out): I think (that) you’re right.', 'that 節を目的語にとる動詞（think / know / hope ＋ (that) 節）。', null, {
     group: 'clauses', ex: 'I hope that you enjoy the party.',
-    clause: (c, m) => c.role === 'quote' && m.vg && ['think', 'know', 'hope', 'believe', 'feel', 'guess', 'suppose', 'expect', 'realize', 'realise', 'remember', 'forget', 'understand', 'agree', 'notice', 'decide'].includes(m.vg.verb),
+    clause: (c, m, chunks) => c.role === 'quote' && ['', 'that'].includes(c.roleInfo.connector || '') && !['question', 'relative'].includes(introOf(c, chunks)?.role) && !introOf(c, chunks)?.wh && m.vg && ['think', 'know', 'hope', 'believe', 'feel', 'guess', 'suppose', 'expect', 'realize', 'realise', 'remember', 'forget', 'understand', 'agree', 'notice', 'decide'].includes(m.vg.verb),
   }),
   P('question-tag', 'B1', 'Question tags', 'A short question at the end to check or invite agreement: It’s cold, isn’t it?', '付加疑問（…, isn’t it?）: 確認・同意を求める。', [{ s: ',' }, { pos: 'AUX' }, { ...NEG, opt: true }, { pos: 'PRON' }, { s: '?' }], {
     group: 'questions', ex: 'It’s a beautiful day, isn’t it?',
   }),
   P('although', 'B1', 'although / though / even though', 'Contrast between two ideas: Although it was cold, we went out.', '譲歩（〜だけれども）。', [{ alt: [[T('even though')], [{ s: ['although', 'though'], pos: 'SCONJ' }]] }], {
+    before: { not: { s: 'as' } }, // as though is as-if's
     group: 'linking', ex: 'Although it was raining, we went for a walk.',
   }),
   P('so-that-purpose', 'B1', 'so that (purpose)', 'Purpose with a clause: I left early so that I could catch the train.', '目的（〜するように）: so that ＋ 節（can / could / will がよく続く）。', [T('so that'), { pos: ['PRON', 'PROPN', 'DET', 'NOUN'] }], {

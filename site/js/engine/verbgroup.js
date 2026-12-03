@@ -43,6 +43,7 @@ export const LAYERS = {
   aboutTo: L('semi', 'be about to（まさに〜しようとしている）', 'be about to: on the point of'),
   hadBetter: L('semi', 'had better（〜したほうがよい）', 'had better: strong advice'),
   wouldRather: L('semi', 'would rather（むしろ〜したい）', 'would rather: preference'),
+  mightAsWell: L('semi', 'might as well（〜したほうがましだ）', 'might as well: no better option'),
   doSupport: L('do', 'do（否定・疑問・強調の助動詞）', 'do: carries tense for not, questions, emphasis'),
   negative: L('negative', '否定（not）', 'Negative: not'),
   never: L('negative', '否定（never）', 'Negative: never'),
@@ -58,8 +59,9 @@ const NEG = new Set(['not', "n't"]);
 const MODAL_KEY = { will: 'will', "'ll": 'will', wo: 'will', would: 'would', "'d": 'would', shall: 'shall', sha: 'shall', should: 'should', can: 'can', ca: 'can', could: 'could', may: 'may', might: 'might', must: 'must', ought: 'ought' };
 
 const isPP = (t) => t && ['pastpart', 'ed'].includes(t.form);
-// come, become, run: the participle looks like the base form.
-const ppLikeBase = (t) => t && t.form === 'base' && IRREGULAR.get(t.base)?.pp.includes(t.lower);
+// come, become, run: the participle looks like the base form. Had (have had enough)
+// is tagged past: after have it is the participle.
+const ppLikeBase = (t) => t && ((t.form === 'base' && IRREGULAR.get(t.base)?.pp.includes(t.lower)) || (t.lower === 'had' && t.pos === 'VERB'));
 
 function classOf(head) {
   if (head.base === 'be') return 'be';
@@ -103,6 +105,9 @@ export function verbGroup(b, fronted = []) {
       } else if ((t.lower === 'would' || t.lower === "'d") && nx?.lower === 'rather') {
         layer('wouldRather', [t, nx]);
         k++;
+      } else if (['might', 'may'].includes(t.lower) && nx?.lower === 'as' && core[k + 2]?.lower === 'well') {
+        layer('mightAsWell', [t, nx, core[k + 2]]);
+        k += 2;
       } else layer(MODAL_KEY[t.lower] || 'will', [t]);
       continue;
     }
@@ -119,17 +124,18 @@ export function verbGroup(b, fronted = []) {
       layer('never', [t]);
       continue;
     }
-    // semi-modals with to
-    if (nx?.lower === 'to' && core[k + 2] && ['VERB', 'AUX'].includes(core[k + 2].pos)) {
-      const semi = t.lower === 'going' ? 'goingTo' : t.base === 'have' && t.pos === 'VERB' ? 'haveTo' : t.base === 'have' ? 'haveTo' : t.lower === 'used' ? 'usedTo' : t.lower === 'able' ? 'ableTo' : t.lower === 'supposed' ? 'supposedTo' : t.lower === 'about' ? 'aboutTo' : t.lower === 'got' ? 'gotTo' : null;
+    // semi-modals with to (gonna and gotta have it built in)
+    const spoken = { gonna: 'goingTo', gotta: 'gotTo' }[t.lower];
+    if ((spoken && nx && ['VERB', 'AUX'].includes(nx.pos)) || (nx?.lower === 'to' && core[k + 2] && ['VERB', 'AUX'].includes(core[k + 2].pos))) {
+      const semi = spoken ? spoken : t.lower === 'going' ? 'goingTo' : t.base === 'have' && t.pos === 'VERB' ? 'haveTo' : t.base === 'have' ? 'haveTo' : t.lower === 'used' ? 'usedTo' : t.lower === 'able' ? 'ableTo' : t.lower === 'supposed' ? 'supposedTo' : t.lower === 'about' ? 'aboutTo' : t.lower === 'got' ? 'gotTo' : null;
       if (semi) {
         // the be / have before it was part of the semi-modal (is going to, has got to)
         const prev = steps[steps.length - 1];
         const merge = prev && ['progressive', 'passive', 'perfect'].includes(prev.key) && prev.tokens.length === 1 && core.find((x) => x.i === prev.tokens[0])?.base === (semi === 'gotTo' ? 'have' : 'be');
         if (merge) steps.pop();
         const lead = merge ? [core.find((x) => x.i === prev.tokens[0])] : [];
-        layer(semi, [...lead, t, nx]);
-        k++;
+        layer(semi, spoken ? [...lead, t] : [...lead, t, nx]);
+        if (!spoken) k++;
         continue;
       }
     }
@@ -158,6 +164,8 @@ export function verbGroup(b, fronted = []) {
     }
     if (t.pos === 'VERB' || t.pos === 'AUX') mainIdx = k;
   }
+  // Yes, I can. / I would rather you didn't: with no verb after it, the modal heads the group
+  if (mainIdx < 0) mainIdx = core.findLastIndex((t) => t.pos === 'AUX' && (t.kind === 'modal' || MODAL_KEY[t.lower]) && t.base !== 'have');
   if (mainIdx < 0) return null;
   const head = core[mainIdx];
   const particle = coreTokens(b).find((t) => t.phrasal);
@@ -166,13 +174,14 @@ export function verbGroup(b, fronted = []) {
   // The finite word: the first verb-like word (modals, auxiliaries, the verb itself).
   const finiteTok = core.find((t) => (t.pos === 'AUX' || t.pos === 'VERB') && !(t.lower === 'to'));
   const nonFinite = has('infinitive') ? 'infinitive' : !has('doSupport') && finiteTok && ['ing', 'pastpart'].includes(finiteTok.form) ? finiteTok.form : null;
-  if (!nonFinite && head === finiteTok && head.form === 'ed') head.form = 'past'; // walked: a finite -ed is past
+  if (!nonFinite && finiteTok?.form === 'ed') finiteTok.form = 'past'; // walked, got fired: a finite -ed is past
   const modalStep = steps.find((s) => s.id === 'modal');
   const semiStep = steps.find((s) => s.id === 'semi');
   let time = null;
   if (!nonFinite) {
     if (modalStep) time = modalStep.key;
-    else if (finiteTok) time = ['past'].includes(finiteTok.form) || (finiteTok.form === 'ed' && finiteTok === head) ? 'past' : 'present';
+    // A finite -ed word is past (walked, got fired): nothing before it makes it a participle.
+    else if (finiteTok) time = ['past', 'ed'].includes(finiteTok.form) ? 'past' : 'present';
   }
   return {
     head: head.i,

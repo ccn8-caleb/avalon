@@ -22,7 +22,12 @@ export default [
     group: 'tenses', quiet: true, ex: 'I was tired yesterday.',
     vg: (g) => g.verb === 'be' && g.time === 'past' && simple(g) && !g.semi,
   }),
-  P('there-is', 'A1', 'there is / there are', 'Saying that something exists or is somewhere: There is a cat in the garden.', '「〜がある・いる」: There is / are ＋ 名詞。', [{ s: 'there' }, { b: 'be', not: { s: 'been' } }, { ...NEG, opt: true }], {
+  P('there-is', 'A1', 'there is / there are', 'Saying that something exists or is somewhere: There is a cat in the garden.', '「〜がある・いる」: There is / are ＋ 名詞。', [{ alt: [
+    [{ s: 'there' }, { b: 'be', not: { s: 'been' } }, { ...NEG, opt: true }],
+    // Is there a bank…? / Will there be food?: be before there, then the subject (not I'll be there tomorrow)
+    [{ b: 'be', pos: 'AUX' }, { s: 'there' }, { not: { pos: ['NOUN', 'PROPN', 'ADV', 'PUNCT', 'SCONJ', 'ADP', 'CCONJ', 'NUM'] } }],
+    [{ pos: 'AUX', b: ['will', 'would', 'can', 'could', 'may', 'might', 'must', 'should'] }, { s: 'there' }, { b: 'be' }],
+  ] }], {
     group: 'nouns', ex: 'There are two books on the table.',
   }),
   P('imperative', 'A1', 'Imperative', 'Telling someone to do something: Open the door. Don’t run.', '命令文: 動詞の原形で始める。否定は Don’t ＋原形。', null, {

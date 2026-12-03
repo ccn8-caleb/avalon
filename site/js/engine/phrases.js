@@ -53,10 +53,14 @@ const SEMI = [
   ['would', 'rather'],
   ["'d", 'rather'],
   ['got', 'to'],
+  ['might', 'as', 'well'],
+  ['may', 'as', 'well'],
 ];
 const PREDET = new Set(['such', 'quite', 'rather', 'what', 'half', 'all', 'both', 'many']);
 const DEICTIC_TIME = new Set(['yesterday', 'today', 'tomorrow', 'tonight', 'now', 'tomorrow']);
 const PREP_LIKE = new Set(['since', 'before', 'after', 'until', 'till', 'than', 'like', 'as']);
+// Adverbs that can follow a preposition (near here, until now, from there)
+const ADV_OBJECTS = new Set(['here', 'there', 'now', 'then', 'today', 'tomorrow', 'yesterday', 'tonight', 'later', 'abroad', 'upstairs', 'downstairs', 'outside', 'inside', 'home', 'everywhere', 'somewhere', 'nowhere', 'anywhere']);
 const POSS_DET = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their', 'whose']);
 const NEG = new Set(['not', "n't", 'never']);
 const VP_ADV = new Set(['not', "n't", 'never', 'always', 'often', 'usually', 'sometimes', 'rarely', 'seldom', 'ever', 'just', 'already', 'still', 'also', 'really', 'probably', 'definitely', 'certainly', 'even', 'only', 'recently', 'finally', 'actually', 'hardly', 'barely', 'nearly', 'almost', 'soon', 'yet', 'simply', 'clearly', 'completely', 'totally', 'fully', 'mostly', 'quickly', 'slowly', 'suddenly', 'immediately', 'carefully', 'easily', 'possibly', 'perhaps', 'apparently', 'obviously', 'rather', 'quite', 'all', 'both']);
@@ -112,6 +116,11 @@ function npEnd(toks, k) {
       j++;
       continue;
     }
+    // The longer you wait, the harder it gets: the + a comparative is one phrase
+    if (x.pos === 'ADV' && j === k + 1 && toks[k].lower === 'the' && (x.form === 'comparative' || ['more', 'less'].includes(x.lower))) {
+      j++;
+      break;
+    }
     if (x.pos === 'ADV') {
       // very old, more expensive: an adverb inside the phrase before an adjective
       let m = j;
@@ -128,7 +137,7 @@ function npEnd(toks, k) {
       continue;
     }
     if (x.pos === 'NOUN' || x.pos === 'PROPN') {
-      if (sawNoun && DEICTIC_TIME.has(x.lower)) break; // about New York | yesterday
+      if ((sawNoun || j > k) && DEICTIC_TIME.has(x.lower)) break; // about New York | yesterday, popular | today
       sawNoun = true;
       j++;
       continue;
@@ -152,7 +161,9 @@ function vpEnd(toks, k) {
   while (j < toks.length) {
     const x = toks[j];
     const semi = SEMI.find((w) => seqAt(toks, j, w));
-    if (semi && (semi[1] !== 'to' || isVerbish(toks[j + 2]) || toks[j + 2]?.pos === 'ADV')) {
+    // is used to make paper: after be, used is a passive, not the past habit
+    const usedAfterBe = semi?.[0] === 'used' && j > k && toks.slice(k, j).some((t) => t.base === 'be');
+    if (semi && !usedAfterBe && (semi[1] !== 'to' || isVerbish(toks[j + 2]) || toks[j + 2]?.pos === 'ADV')) {
       // has to go, is going to leave, had better hurry
       if (semi[0] === 'have' || semi[0] === 'has' || semi[0] === 'had' || semi[0] === 'having' || semi[0] === 'going' || semi[0] === 'used' || semi[0] === 'able' || semi[0] === 'supposed' || semi[0] === 'about' || semi[0] === 'ought' || semi[0] === 'got' || semi[1] !== 'to') {
         j += semi.length;
@@ -168,9 +179,25 @@ function vpEnd(toks, k) {
       take();
       continue;
     }
+    // can either stay or…, will both sing and dance: the pair word sits inside the group
+    if (['either', 'neither', 'both'].includes(x.lower) && j > k && isVerbish(toks[j + 1])) {
+      j++;
+      continue;
+    }
+    // gonna leave / gotta go: one verb group, like going to and have got to
+    if (x.pos === 'VERB' && ['gonna', 'gotta'].includes(x.lower) && toks[j + 1]?.pos === 'VERB') {
+      take();
+      continue;
+    }
     if (x.pos === 'VERB') {
       main = j;
       take();
+      // got fired, get married: get + a past participle is a passive
+      const nx = toks[j];
+      if (x.base === 'get' && nx?.pos === 'VERB' && ['ed', 'pastpart'].includes(nx.form) && nx.base !== 'get') {
+        main = j;
+        take();
+      }
       break;
     }
     if ((x.pos === 'ADV' || x.pos === 'PART') && (VP_ADV.has(x.lower) || NEG.has(x.lower)) && j > k) {
@@ -200,7 +227,8 @@ function vpEnd(toks, k) {
   if (p && PHRASAL_PARTICLES.has(p.lower) && ['ADP', 'ADV', 'PART'].includes(p.pos)) {
     const pair = `${toks[main].base} ${p.lower}`;
     const after = toks[j + 1];
-    const nothingAfter = !after || isSym(after) || ['CCONJ', 'SCONJ', 'ADP'].includes(after.pos) || (after.pos === 'ADV' && !startsNP(toks, j + 1));
+    // (smoke in here: in + here is a place, not a particle)
+    const nothingAfter = !after || isSym(after) || ['CCONJ', 'SCONJ', 'ADP'].includes(after.pos) || (after.pos === 'ADV' && !startsNP(toks, j + 1) && !(p.pos === 'ADP' && ADV_OBJECTS.has(after.lower)));
     const timeAfter = after && startsNP(toks, j + 1) && TIME_WORDS.has(toks[npEnd(toks, j + 1) - 1]?.lower);
     if ((PHRASAL_VERBS.has(pair) && !timeAfter) || nothingAfter) {
       p.phrasal = true;
@@ -283,6 +311,12 @@ export function chunk(tokens) {
         k = end;
         continue;
       }
+      // near here, until now, since then: a preposition before a place or time adverb
+      if (nx && ((nx.pos === 'ADV' && ADV_OBJECTS.has(nx.lower)) || (t.lower === 'at' && ['least', 'most', 'all', 'once', 'first', 'last'].includes(nx.lower)))) {
+        push('PP', k, at + 1, { marker });
+        k = at + 1;
+        continue;
+      }
       // stranded: the house I live in / what are you looking at
       if (out.length && t.pos === 'ADP' && !prep) {
         t.stranded = true;
@@ -329,7 +363,8 @@ export function chunk(tokens) {
     // when / where opening a time or place clause (When I arrived, …; I was asleep when
     // it rang) rather than a question or relative clause.
     if (['when', 'where', 'whenever', 'wherever'].includes(t.lower)) {
-      const isQuestion = tokens[tokens.length - 1]?.surface === '?' && k === 0;
+      // ("Where are you going?" she asked: quotes and brackets don't count)
+      const isQuestion = [...tokens].reverse().find((x) => !/^[”"’')\]]$/.test(x.surface))?.surface === '?' && k === tokens.findIndex((x) => !isSym(x));
       const word = [...tokens.slice(0, k)].reverse().find((x) => !isSym(x)); // London, where…
       const relative = word && ((t.lower === 'when' && TIME_WORDS.has(word.lower)) || (t.lower === 'where' && ['NOUN', 'PROPN'].includes(word.pos)));
       const p2 = tokens[k - 2];
@@ -358,7 +393,15 @@ export function chunk(tokens) {
       k++;
       continue;
     }
-    if (isVerbish(t) || (t.lower === 'to' && t.pos === 'PART' && (isVerbish(tokens[k + 1]) || (tokens[k + 1]?.pos === 'ADV' && isVerbish(tokens[k + 2]))))) {
+    const toVerb = (m) => tokens[m]?.lower === 'to' && tokens[m].pos === 'PART' && (isVerbish(tokens[m + 1]) || (tokens[m + 1]?.pos === 'ADV' && isVerbish(tokens[m + 2])));
+    // decided [not to go]: not / never before a to-infinitive belongs to it
+    if (['not', 'never'].includes(t.lower) && toVerb(k + 1)) {
+      const { end } = vpEnd(tokens, k + 1);
+      push('VP', k, end);
+      k = end;
+      continue;
+    }
+    if (isVerbish(t) || toVerb(k)) {
       const { end } = vpEnd(tokens, k);
       push('VP', k, end);
       k = end;
@@ -368,7 +411,8 @@ export function chunk(tokens) {
       // An adjective not followed by a noun is an adjective phrase (is very happy).
       let m = k;
       while (tokens[m]?.pos === 'ADV') m++;
-      if (tokens[m]?.pos === 'ADJ' && !startsNP(tokens, m + 1) && !['NOUN', 'PROPN', 'NUM'].includes(tokens[m + 1]?.pos)) {
+      // (sure [what to do], not sure [where]: a question word after it doesn't start its noun)
+      if (tokens[m]?.pos === 'ADJ' && (!startsNP(tokens, m + 1) || WH_WORDS.has(tokens[m + 1]?.lower)) && !['NOUN', 'PROPN', 'NUM'].includes(tokens[m + 1]?.pos)) {
         let end = m + 1;
         if (tokens[end]?.lower === 'enough') end++;
         push('ADJP', k, end);
@@ -397,6 +441,10 @@ export function chunk(tokens) {
   }
   if (pending.length && out.length) out[out.length - 1].tokens.push(...pending);
   return out.map((c, id) => {
+    // the woman [whose car] was stolen: whose + noun opens a relative clause
+    if (c.type === 'NP' && c.tokens[0].lower === 'whose') c.wh = true;
+    // popular (today): an adjective left on its own is an adjective phrase
+    if (c.type === 'NP' && c.tokens.filter((t) => !isSym(t)).every((t) => t.pos === 'ADJ')) c.type = 'ADJP';
     const head = headOf(c.type, c.tokens);
     return {
       id,

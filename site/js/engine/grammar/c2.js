@@ -21,7 +21,8 @@ export default [
   P('so-inversion', 'C2', 'So / Such + inversion', 'Formal emphasis: So difficult was the exam that nobody passed.', '倒置による強調（So + 形容詞 + be + 主語 + that…）。', [{ s: ['so', 'such'] }, { pos: ['ADJ', 'ADV'], opt: true }, { b: 'be', pos: 'AUX' }, { gap: 4 }, { s: 'that' }], {
     group: 'emphasis', initial: true, ex: 'So difficult was the exam that nobody passed.',
   }),
-  P('nominal-relative', 'C2', 'Whatever / whoever as subject or object', 'Free relative clauses: Whoever wins will get a prize.', '複合関係詞（Whoever / Whatever …）が主語・目的語になる。', [{ s: ['whoever', 'whatever', 'whichever'] }, { gap: 6 }, { kind: ['modal', 'aux'] }], {
+  P('nominal-relative', 'C2', 'Whatever / whoever as subject or object', 'Free relative clauses: Whoever wins will get a prize.', '複合関係詞（Whoever / Whatever …）が主語・目的語になる。', [{ s: ['whoever', 'whatever', 'whichever'] }, { gap: 6, stop: /^,$/ }, { kind: ['modal', 'aux'] }], {
+    // not across a comma: Whatever happens, I will… is no-matter's
     group: 'clauses', initial: true, ex: 'Whoever finishes first will win a prize.',
   }),
 ];

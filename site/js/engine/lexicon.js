@@ -96,6 +96,9 @@ export const SUBORDINATORS = {
   wherever: { ja: '場所（どこで〜しても）', en: 'place: wherever' },
   where: { ja: '場所（〜するところで）', en: 'place: where' },
   like: { ja: '様態（〜のように）', en: 'manner: like (as if)' },
+  whatever: { ja: '譲歩（何が〜しても）', en: 'concession: no matter what' },
+  whoever: { ja: '譲歩（誰が〜しても）', en: 'concession: no matter who' },
+  whichever: { ja: '譲歩（どちらが〜しても）', en: 'concession: no matter which' },
 };
 
 export const WH_WORDS = new Set(['what', 'who', 'whom', 'whose', 'which', 'where', 'when', 'why', 'how', 'whatever', 'whoever', 'whichever']);
@@ -109,6 +112,20 @@ export const PHRASAL_VERBS = new Set(
   `give up|give in|give back|give away|pick up|put on|put off|put out|put away|put up|put down|take off|take on|take up|take over|take out|take back|turn on|turn off|turn up|turn down|turn out|turn over|turn around|look up|look after|look for|look out|look over|find out|figure out|carry on|carry out|go on|go out|go back|go away|go over|go up|go down|go off|come back|come in|come on|come out|come up|come over|come along|come across|get up|get on|get off|get out|get back|get over|get along|get by|get away|set up|set off|set out|break down|break up|break out|break in|bring up|bring back|bring about|call off|call back|call up|check in|check out|cut off|cut down|drop off|drop out|fill in|fill out|fill up|grow up|hang up|hang out|hold on|hold up|keep on|keep up|let down|log in|log out|make up|make out|move on|move in|move out|pass out|pay back|pay off|point out|run out|run away|run into|show up|show off|shut down|sit down|stand up|stay up|switch on|switch off|throw away|throw out|try on|try out|wake up|work out|write down|sort out|clean up|calm down|cheer up|back up|end up|catch up|sign up|warm up|wash up|line up|mix up|heat up|slow down|speed up|look forward`.split('|')
 );
 
+// Verbs completed by a phrase with a particular preposition: look [for my keys],
+// listen [to music]. The phrase isn't a purpose, direction or place. (about, with and
+// from keep their own roles: think about, deal with and recover from read right as they are.)
+export const VERB_PREPS = new Map(
+  Object.entries({
+    look: 'for at', wait: 'for', search: 'for', ask: 'for', apply: 'for', pay: 'for', care: 'for', vote: 'for', hope: 'for', long: 'for', account: 'for', stand: 'for',
+    listen: 'to', belong: 'to', happen: 'to', object: 'to', reply: 'to', respond: 'to', refer: 'to', apologise: 'to for', apologize: 'to for', talk: 'to', speak: 'to',
+    depend: 'on', rely: 'on', insist: 'on', concentrate: 'on', focus: 'on', count: 'on', comment: 'on',
+    consist: 'of', approve: 'of', dream: 'of', think: 'of', hear: 'of', remind: 'of',
+    believe: 'in', succeed: 'in', specialise: 'in', specialize: 'in', participate: 'in', invest: 'in',
+    laugh: 'at', stare: 'at', smile: 'at', point: 'at', shout: 'at',
+  }).map(([v, p]) => [v, p.split(' ')])
+);
+
 // Verbs commonly followed by a to-infinitive or an -ing form that completes them.
 export const TAKES_INFINITIVE = new Set(
   `want need decide try hope plan like love hate prefer begin start continue agree promise refuse learn seem appear
@@ -119,7 +136,24 @@ export const TAKES_INFINITIVE = new Set(
 export const TAKES_GERUND = new Set(
   `enjoy finish stop mind avoid keep consider suggest like love hate start begin practice practise miss imagine
   quit deny admit risk recommend delay postpone mention appreciate dislike can't resist give spend waste continue
-  remember forget try regret involve`.split(/\s+/)
+  remember forget try regret involve go`.split(/\s+/)
 );
 
 export const PERSONAL_PRONOUNS = new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they', 'me', 'him', 'her', 'us', 'them', 'myself', 'yourself', 'himself', 'herself', 'itself', 'ourselves', 'yourselves', 'themselves', 'someone', 'somebody', 'anyone', 'anybody', 'everyone', 'everybody', 'no one', 'nobody', 'one']);
+
+// Adjectives and the preposition that completes them: afraid [of dogs], used [to the
+// noise], good [at maths]. The phrase after them completes the adjective rather than
+// saying where or when.
+export const ADJ_PREPS = new Map(Object.entries({
+  used: ['to'], accustomed: ['to'], afraid: ['of'], scared: ['of'], frightened: ['of'], terrified: ['of'],
+  proud: ['of'], fond: ['of'], aware: ['of'], tired: ['of'], sick: ['of'], full: ['of'], capable: ['of'],
+  jealous: ['of'], ashamed: ['of'], sure: ['of', 'about'], certain: ['of', 'about'], typical: ['of'],
+  good: ['at', 'for'], bad: ['at', 'for'], better: ['at'], worse: ['at'], brilliant: ['at'], terrible: ['at'],
+  interested: ['in'], involved: ['in'], keen: ['on'], dependent: ['on'], based: ['on'],
+  similar: ['to'], married: ['to'], kind: ['to'], polite: ['to'], rude: ['to'], related: ['to'], close: ['to'], equal: ['to'],
+  different: ['from', 'to'], free: ['from', 'of'], absent: ['from'],
+  responsible: ['for'], famous: ['for'], ready: ['for'], late: ['for'], sorry: ['for', 'about'], grateful: ['for'], suitable: ['for'],
+  worried: ['about'], excited: ['about'], nervous: ['about'], happy: ['about', 'with'], angry: ['about', 'with'], upset: ['about'], curious: ['about'], serious: ['about'],
+  pleased: ['with'], satisfied: ['with'], familiar: ['with'], bored: ['with'], busy: ['with'], disappointed: ['with', 'in'], annoyed: ['with'],
+  surprised: ['at', 'by'], shocked: ['at', 'by'], amazed: ['at', 'by'],
+}));

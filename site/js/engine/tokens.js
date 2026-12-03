@@ -56,11 +56,16 @@ export const FORMS = {
   possessive: { ja: '所有格', en: 'Possessive' },
 };
 
-const ALWAYS_SCONJ = new Set(['although', 'because', 'unless', 'whereas', 'whilst', 'lest']);
+const ALWAYS_SCONJ = new Set(['although', 'because', 'unless', 'whereas', 'whilst', 'lest', 'whether']);
 const SUBJECT_PRONOUNS = new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they', 'nobody', 'everyone', 'everybody', 'someone', 'somebody', 'anyone', 'anybody', 'nothing', 'everything', 'something', 'no one']);
 const GERUND_VERBS = new Set(['like', 'love', 'hate', 'enjoy', 'mind', 'finish', 'stop', 'avoid', 'keep', 'start', 'begin', 'consider', 'suggest', 'practise', 'practice', 'miss', 'imagine', 'quit', 'deny', 'admit', 'risk', 'recommend', 'prefer', 'need', 'dislike', 'go']);
 const stripS = (w) => w.replace(/ies$/, 'y').replace(/(sh|ch|x|ss|o|z)es$/, '$1').replace(/s$/, '');
 const isPPWord = (w) => /ed$/.test(w) || [...IRREGULAR.values()].some((v) => v.pp.includes(w));
+
+// go to bed / school / work: nouns the tagger reads as verbs after to
+const LANGUAGES = new Set(['english', 'french', 'spanish', 'german', 'japanese', 'chinese', 'italian', 'russian', 'portuguese', 'arabic', 'korean', 'dutch', 'greek', 'hindi', 'turkish', 'polish', 'swedish', 'latin', 'mandarin', 'cantonese']);
+const LANGUAGE_VERBS = new Set(['speak', 'learn', 'study', 'teach', 'understand', 'read', 'write', 'know', 'use', 'practise', 'practice', 'translate', 'love', 'like', 'hate', 'prefer']);
+const TO_PLACES =new Set(['bed', 'school', 'work', 'church', 'hospital', 'prison', 'class', 'college', 'university', 'market', 'town', 'sea', 'sleep']);
 
 const straight = (s) => String(s || '').replace(/[’‘]/g, "'");
 
@@ -134,6 +139,8 @@ export function verbForm(lower, lemma) {
 function adjForm(lower, lemma) {
   if (['more', 'less'].includes(lower)) return 'comparative';
   if (['most', 'least'].includes(lower)) return 'superlative';
+  // longer, sooner, harder as adverbs: wink keeps the comparative as the lemma
+  if (lower === lemma && ['longer', 'sooner', 'faster', 'harder', 'higher', 'lower', 'closer', 'deeper', 'louder', 'quicker', 'slower', 'better', 'worse', 'further', 'farther'].includes(lower)) return 'comparative';
   if (lower === lemma) return '';
   if (['better', 'worse', 'more', 'less', 'further', 'farther'].includes(lower) || /er$/.test(lower)) return 'comparative';
   if (['best', 'worst', 'most', 'least', 'furthest', 'farthest'].includes(lower) || /est$/.test(lower)) return 'superlative';
@@ -148,7 +155,43 @@ function ingLemma(lower) {
 }
 
 // Corrections for a few systematic tagger slips. Mutates and returns the list.
+// The tokens from k up to the end of its clause (a linking word, comma or the end).
+const untilClauseEnd = (toks, k) => {
+  const out = [];
+  for (let m = k; m < toks.length && !['SCONJ', 'CCONJ'].includes(toks[m].pos) && toks[m].surface !== ','; m++) out.push(toks[m]);
+  return out;
+};
+
+// How much does this cost? / Does that work?: a do-question needs a main verb after its
+// subject. When the tagger found none, the noun right after the subject is the verb.
+function fixDoQuestion(toks) {
+  if (toks[toks.length - 1]?.surface !== '?') return;
+  const a = toks.findIndex((t) => t.pos === 'AUX' && ['do', 'does', 'did'].includes(t.lower));
+  if (a < 0 || toks.slice(0, a).some((t) => ['VERB', 'AUX'].includes(t.pos)) || toks.slice(a + 1).some((t) => ['VERB', 'AUX'].includes(t.pos))) return;
+  let s = a + 1;
+  // Does this book cost much?: this + noun + noun is a subject then its verb
+  if (['this', 'that', 'these', 'those'].includes(toks[s]?.lower) && toks[s + 1]?.pos === 'NOUN' && toks[s + 2]?.pos === 'NOUN') {
+    toks[s].pos = 'DET';
+    s += 2;
+  } else if (toks[s]?.pos === 'PRON' && !['my', 'your', 'his', 'her', 'its', 'our', 'their'].includes(toks[s].lower)) s++;
+  else {
+    const det = s;
+    while (toks[s] && (['DET', 'ADJ', 'NUM'].includes(toks[s].pos) || ['my', 'your', 'his', 'her', 'its', 'our', 'their'].includes(toks[s].lower))) s++;
+    if (!['NOUN', 'PROPN'].includes(toks[s]?.pos)) return;
+    // Does that work?: a demonstrative alone is the subject, and the noun is the verb
+    if (s === det + 1 && ['this', 'that'].includes(toks[det].lower) && toks[s].lower === toks[s].base && toks[s + 1]?.surface === '?') {
+      toks[det].pos = 'PRON';
+      toks[s].pos = 'VERB';
+      return;
+    }
+    s++;
+  }
+  const v = toks[s];
+  if (v && v.pos === 'NOUN' && v.lower === v.base) v.pos = 'VERB';
+}
+
 function fixTags(toks) {
+  fixDoQuestion(toks);
   const BE_AFTER = new Set(['am', 'is', 'are', 'was', 'were', 'been', 'being', "'m", "'re", "'s"]);
   const skipAdv = (k) => {
     while (toks[k] && ['not', "n't", 'never', 'just', 'already', 'ever', 'always', 'also', 'recently', 'finally', 'only', 'still'].includes(toks[k].lower)) k++;
@@ -162,6 +205,56 @@ function fixTags(toks) {
     if (['AUX', 'VERB'].includes(t.pos) && BE_FORMS[t.lower] && !["'s"].includes(t.lower)) t.base = 'be';
     // having finished / has gone: have before a participle is the helper
     if (t.base === 'have' && t.pos === 'VERB' && next && next.pos === 'VERB' && isPPWord(next.lower) && next.lower !== next.base) t.pos = 'AUX';
+    // to have been written / having been warned: have before been is the helper too
+    if (t.base === 'have' && t.pos === 'VERB' && next?.lower === 'been') t.pos = 'AUX';
+    // I'd like / would love: like after would is the verb, not a preposition
+    if (t.lower === 'like' && t.pos !== 'VERB' && (prev?.lower === "'d" || (prev?.pos === 'AUX' && MODALS.has(prev.base)))) {
+      t.pos = 'VERB';
+      t.base = 'like';
+    }
+    // for your help / my love: a word after a possessive is a noun (not "her": let her go)
+    if (t.pos === 'VERB' && prev && ['my', 'your', 'his', 'its', 'our', 'their'].includes(prev.lower) && t.lower === t.base) t.pos = 'NOUN';
+    // What would you do? / What did you do?: do after its subject, with no verb later, is
+    // the main verb
+    if (t.lower === 'do' && t.pos === 'AUX' && k >= 2 && prev.pos === 'PRON' && SUBJECT_PRONOUNS.has(prev.lower) && toks[k - 2].pos === 'AUX' && !untilClauseEnd(toks, k + 1).some((x) => ['VERB', 'AUX'].includes(x.pos))) t.pos = 'VERB';
+    // Little did they know: little before a fronted helper is an adverb, not a name;
+    // No sooner had we…: no before sooner too
+    if (k === 0 && t.lower === 'little' && toks[k + 1]?.pos === 'AUX') t.pos = 'ADV';
+    if (k === 0 && t.lower === 'no' && toks[k + 1]?.lower === 'sooner') t.pos = 'ADV';
+    // than the phone rang, before the film started: these open a clause when a subject and
+    // its verb follow (not Only after the meeting did I…, where the helper comes first)
+    if (t.pos === 'ADP' && ['than', 'since', 'before', 'after', 'until', 'till'].includes(t.lower)) {
+      let m = k + 1;
+      if (toks[m]?.pos === 'PRON' && SUBJECT_PRONOUNS.has(toks[m].lower)) m++;
+      else {
+        while (toks[m] && (toks[m].pos === 'DET' || toks[m].pos === 'ADJ' || ['my', 'your', 'his', 'her', 'its', 'our', 'their'].includes(toks[m].lower))) m++;
+        while (toks[m] && ['NOUN', 'PROPN'].includes(toks[m].pos)) m++;
+      }
+      const v = toks[m];
+      if (m > k + 1 && v && (v.pos === 'VERB' || (v.pos === 'AUX' && !['PRON', 'DET', 'PROPN'].includes(toks[m + 1]?.pos))) && !/ing$/.test(v.lower)) t.pos = 'SCONJ';
+    }
+    // asked for help.: for before a bare word ending the clause is a preposition and its noun
+    if (t.lower === 'for' && t.pos === 'SCONJ' && toks[k + 1]?.pos === 'VERB' && toks[k + 1].lower === toks[k + 1].base && (!toks[k + 2] || ['PUNCT', 'CCONJ'].includes(toks[k + 2].pos))) {
+      t.pos = 'ADP';
+      toks[k + 1].pos = 'NOUN';
+    }
+    // Should you need help, call me / If it rains, bring an umbrella: after a condition,
+    // the word after the comma, before an object, is an imperative verb
+    if (['NOUN', 'ADJ', 'PROPN'].includes(t.pos) && prev?.surface === ',' && ['should', 'if', 'unless', 'when', 'had', 'were', 'once'].includes(toks[0].lower) && toks[k + 1] && (toks[k + 1].pos === 'DET' || ['me', 'him', 'her', 'us', 'them', 'it'].includes(toks[k + 1].lower)) && t.lower === t.base) {
+      t.pos = 'VERB';
+      t.base = t.lower;
+    }
+    // need help, / want help.: a bare verb right after need / want, ending the clause, is
+    // its object
+    if (t.pos === 'VERB' && t.lower === t.base && prev?.pos === 'VERB' && ['need', 'want', 'get'].includes(prev.base) && !['gonna', 'gotta', 'wanna'].includes(prev.lower) && (!toks[k + 1] || ['PUNCT', 'CCONJ'].includes(toks[k + 1].pos))) t.pos = 'NOUN';
+    // sing and dance.: a bare noun after and / or, joined to a verb's base form, is a verb
+    if (t.pos === 'NOUN' && t.lower === t.base && ['and', 'or'].includes(prev?.lower) && toks[k - 2]?.pos === 'VERB' && toks[k - 2].lower === toks[k - 2].base && (!toks[k + 1] || ['PUNCT', 'DET', 'ADV', 'PRON'].includes(toks[k + 1].pos))) t.pos = 'VERB';
+    // raced past the barn: past after a verb, before a noun phrase, is a preposition
+    if (t.lower === 'past' && ['ADJ', 'NOUN'].includes(t.pos) && prev?.pos === 'VERB' && toks[k + 1]?.pos === 'DET') t.pos = 'ADP';
+    // went out to play: to before a verb's base form is the infinitive marker
+    if (t.lower === 'to' && t.pos === 'ADP' && toks[k + 1]?.pos === 'VERB' && toks[k + 1].lower === toks[k + 1].base && !/ing$/.test(toks[k + 1].lower)) t.pos = 'PART';
+    // speaks French / learning Japanese: a language after a verb of using it is its name
+    if (t.pos === 'ADJ' && LANGUAGES.has(t.lower) && prev?.pos === 'VERB' && LANGUAGE_VERBS.has(prev.base) && !['NOUN', 'ADJ', 'PROPN'].includes(toks[k + 1]?.pos)) t.pos = 'PROPN';
     // Close the door.: a capitalised first word before a determiner or object pronoun
     if (k === 0 && ['PROPN', 'NOUN', 'ADJ'].includes(t.pos) && toks[k + 1] && (toks[k + 1].pos === 'DET' || ['me', 'him', 'us', 'them', 'it'].includes(toks[k + 1].lower)) && toks[k + 1].pos !== 'PROPN') {
       t.pos = 'VERB';
@@ -189,8 +282,23 @@ function fixTags(toks) {
     if (t.pos === 'NOUN' && prev && ['NOUN', 'PROPN', 'PRON'].includes(prev.pos) && ['me', 'him', 'us', 'them'].includes(toks[k + 1]?.lower)) t.pos = 'VERB';
     // tells us that life was hard: "that" + noun + verb after a reporting verb opens a clause
     if (t.lower === 'that' && t.pos === 'DET' && toks[k + 1]?.pos === 'NOUN' && ['AUX', 'VERB'].includes(toks[k + 2]?.pos) && prev && ((prev.pos === 'VERB' && REPORTING.has(prev.base)) || (prev.pos === 'PRON' && toks[k - 2]?.pos === 'VERB' && REPORTING.has(toks[k - 2].base)) || prev.pos === 'ADJ')) t.pos = 'SCONJ';
+    // Both my parents work / The dogs bark loudly: a bare noun after a plural subject at
+    // the start, before a preposition, adverb, determiner or the end, is its verb
+    if (t.pos === 'NOUN' && t.lower === t.base && prev?.pos === 'NOUN' && prev.lower !== prev.base && /s$/.test(prev.lower) && toks.slice(0, k - 1).every((x) => x.pos === 'DET' || x.pos === 'NUM' || x.pos === 'ADJ' || ['my', 'your', 'his', 'her', 'its', 'our', 'their', 'both', 'all'].includes(x.lower)) && (!toks[k + 1] || ['ADP', 'ADV', 'DET', 'PUNCT', 'PRON'].includes(toks[k + 1].pos))) t.pos = 'VERB';
+    // That song is great / these shoes: a demonstrative before a noun is its determiner
+    if (['this', 'these', 'those'].includes(t.lower) && t.pos === 'PRON' && toks[k + 1]?.pos === 'NOUN') t.pos = 'DET';
+    if (k === 0 && t.lower === 'that' && t.pos === 'PRON' && toks[k + 1]?.pos === 'NOUN') t.pos = 'DET';
+    // I know that dogs bark: a plural noun then a bare noun ending the clause, after a
+    // reporting verb's "that", is a subject and its verb
+    if (t.lower === 'that' && ['DET', 'SCONJ'].includes(t.pos) && prev?.pos === 'VERB' && REPORTING.has(prev.base) && toks[k + 1]?.pos === 'NOUN' && toks[k + 1].lower !== toks[k + 1].base && toks[k + 2]?.pos === 'NOUN' && toks[k + 2].lower === toks[k + 2].base && (!toks[k + 3] || ['PUNCT', 'ADV', 'ADP', 'CCONJ'].includes(toks[k + 3].pos))) {
+      t.pos = 'SCONJ';
+      toks[k + 2].pos = 'VERB';
+    }
     // had taken that job: "that" before a noun that isn't followed by a verb is a determiner
     if (t.lower === 'that' && ['SCONJ', 'PRON'].includes(t.pos) && toks[k + 1]?.pos === 'NOUN' && !['AUX', 'VERB'].includes(toks[k + 2]?.pos)) t.pos = 'DET';
+    // found that people who…: that before a plural noun can't be its determiner, so after a
+    // verb of saying or knowing it opens a clause
+    if (t.lower === 'that' && t.pos === 'DET' && prev?.pos === 'VERB' && REPORTING.has(prev.base) && toks[k + 1]?.pos === 'NOUN' && (['people', 'children', 'men', 'women', 'police'].includes(toks[k + 1].lower) || (toks[k + 1].lower !== toks[k + 1].base && /s$/.test(toks[k + 1].lower)))) t.pos = 'SCONJ';
     // He's been / she's got: 's is has, not is.
     if (t.lower === "'s" && t.pos === 'AUX' && next && ['been', 'got', 'gotten'].includes(next.lower)) t.base = 'have';
     // They'd been / I'd better / she'd gone: 'd is had, not would.
@@ -206,6 +314,8 @@ function fixTags(toks) {
       t.pos = 'VERB';
       t.base = ingLemma(t.lower);
     }
+    // people who sleep less: a bare noun right after who, before more words, is its verb
+    if (prev?.lower === 'who' && prev.pos === 'PRON' && t.pos === 'NOUN' && t.lower === t.base && k >= 2 && ['NOUN', 'PRON', 'PROPN'].includes(toks[k - 2].pos) && toks[k + 1] && ['ADV', 'ADJ', 'ADP', 'DET', 'PRON'].includes(toks[k + 1].pos)) t.pos = 'VERB';
     // who lives / which costs: a verb right after a relative pronoun, tagged as a noun
     if (prev && ['who', 'which', 'that'].includes(prev.lower) && prev.pos === 'PRON' && t.pos === 'NOUN' && /s$/.test(t.lower)) {
       t.pos = 'VERB';
@@ -214,6 +324,37 @@ function fixTags(toks) {
     // made me laugh / let them go: object pronoun + bare verb, tagged as a noun
     const prev2 = toks[k - 2];
     if (prev2 && prev2.pos === 'VERB' && ['make', 'let', 'help', 'have', 'watch', 'see', 'hear'].includes(prev2.base) && ['me', 'him', 'her', 'us', 'them', 'you', 'it'].includes(prev?.lower) && t.pos === 'NOUN' && t.lower === t.base && (!toks[k + 1] || ['PUNCT', 'ADP', 'ADV', 'DET', 'CCONJ'].includes(toks[k + 1].pos))) t.pos = 'VERB';
+    // I'm used to the noise / got used to getting up: used means accustomed, an
+    // adjective, when "to" isn't followed by a verb's base form (is used to make paper
+    // stays a passive).
+    if (t.lower === 'used' && t.pos === 'VERB' && toks[k + 1]?.lower === 'to' && !(toks[k + 2]?.pos === 'VERB' && !/ing$/.test(toks[k + 2].lower))) {
+      let m = k - 1;
+      while (toks[m] && ['ADV', 'PART'].includes(toks[m].pos)) m--;
+      if (toks[m] && ['be', 'get'].includes(toks[m].base)) {
+        t.pos = 'ADJ';
+        t.base = 'used';
+        toks[k + 1].pos = 'ADP'; // to here is a preposition: used to getting up
+      }
+    }
+    // looking forward to seeing, object to paying: to before an -ing form is a
+    // preposition (bring and sing end in -ing too, so check the lemma)
+    if (t.lower === 'to' && t.pos === 'PART' && toks[k + 1]?.pos === 'VERB' && /ing$/.test(toks[k + 1].lower) && toks[k + 1].base !== toks[k + 1].lower) t.pos = 'ADP';
+    // went to bed, go to school: these nouns after go / come / get to aren't verbs
+    if (t.pos === 'VERB' && TO_PLACES.has(t.lower) && prev?.lower === 'to' && ['go', 'come', 'get', 'return', 'walk', 'drive', 'run', 'hurry', 'send', 'take'].includes(toks[k - 2]?.base) && (!toks[k + 1] || ['PUNCT', 'ADP', 'CCONJ', 'ADV', 'SCONJ'].includes(toks[k + 1].pos))) {
+      t.pos = 'NOUN';
+      t.base = t.lower;
+      prev.pos = 'ADP';
+    }
+    // It was late, so we went home: so after a comma, before a new subject, links clauses
+    if (t.lower === 'so' && t.pos === 'ADV' && prev?.surface === ',' && toks[k + 1] && ['PRON', 'DET', 'PROPN', 'NOUN'].includes(toks[k + 1].pos)) t.pos = 'CCONJ';
+    // I had my hair cut / she has a car: have before a noun phrase is the verb, unless
+    // it's a question or an inversion (Has the train left? Had the train left, …)
+    const question = toks[toks.length - 1]?.surface === '?';
+    // (Have a seat. / Have fun!: first in a statement too)
+    if (t.base === 'have' && t.pos === 'AUX' && k === 0 && !question && toks[k + 1]?.pos === 'VERB' && toks[k + 1].lower === toks[k + 1].base && !isPPWord(toks[k + 1].lower) && (!toks[k + 2] || toks[k + 2].pos === 'PUNCT')) toks[k + 1].pos = 'NOUN';
+    if (t.base === 'have' && t.pos === 'AUX' && !question && toks[k + 1] && (['DET', 'NOUN', 'NUM', 'ADJ'].includes(toks[k + 1].pos) || ['my', 'your', 'his', 'her', 'its', 'our', 'their'].includes(toks[k + 1].lower))) t.pos = 'VERB';
+    // have had / had had: the second had is the main verb, not a helper
+    if (t.lower === 'had' && t.pos === 'AUX' && prev?.base === 'have' && prev.pos === 'AUX' && !['VERB', 'AUX'].includes(toks[k + 1]?.pos)) t.pos = 'VERB';
     // is fun / was nice tagged as a verb: a bare verb right after a form of be is not
     // grammatical, so it's a complement.
     if (t.pos === 'VERB' && prev && prev.pos === 'AUX' && BE_AFTER.has(prev.lower) && prev.base === 'be' && t.lower === t.base && !/(ing|ed)$/.test(t.lower)) t.pos = 'ADJ';
@@ -224,6 +365,12 @@ function fixTags(toks) {
 // Raw tokens of one sentence (wink-reader.js) → Avalon tokens. Offsets are into the
 // sentence text: each token is found from where the previous one ended.
 export function normalize(raw, text = '') {
+  // wink keeps I'm whole (tagged as a name) though it splits you're, he's, can't: split it
+  // the same way, keeping the apostrophe as written.
+  raw = raw.flatMap((r) => {
+    const m = /^(i)(['’]m)$/i.exec(r.v);
+    return m ? [{ ...r, v: m[1], pos: 'PRON', lemma: 'i' }, { ...r, v: m[2], pos: 'AUX', lemma: 'be' }] : [r];
+  });
   let cursor = 0;
   const toks = raw.map((r, i) => {
     const surface = r.v;
