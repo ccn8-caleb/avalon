@@ -1,4 +1,4 @@
-// Engine tests: run with `node --test tests/` (no downloads needed: the language model
+// Engine tests: run with `node --test tests/*.test.mjs` (no downloads needed: the language model
 // is the vendored bundle in site/js/vendor/wink.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,16 +61,36 @@ for (const smp of samples) {
 
 // False positives: sentences that must NOT show a pattern.
 const NOT = {
-  'first-conditional': ['If you heat ice, it melts.', 'I wonder if he will come.'],
+  'first-conditional': ['If you heat ice, it melts.', 'I wonder if he will come.', 'Ask her if she wants tea.'],
+  'zero-conditional': ["I don't know if he is coming."],
   'second-conditional': ['If I had known, I would have told you.'],
   'third-conditional': ['If I had more time, I would learn the piano.'],
-  'relative-clause': ['I think that he is right.', 'My brother, who lives in Leeds, is a teacher.'],
+  'mixed-conditional': ['Had it not been for the rain, we would have won.'],
+  'relative-clause': ['I think that he is right.', 'My brother, who lives in Leeds, is a teacher.', 'It was John who broke the window.', 'It was in Paris that they met.', 'Such was his anger that nobody dared to speak.', 'The film was so boring that I fell asleep.', 'The fact that he lied surprised everyone.', 'It is a pity that he left.'],
+  'contact-clause': ['She is the woman whose car was stolen.'],
   'present-perfect': ['I had finished my work.', 'I have a car.'],
   'passive-past': ['She was tired.', 'He was reading.'],
-  'it-cleft': ['It is important that you come.', 'It is true that he left.'],
+  'passive-present': ['I am used to the noise.', "I'm not used to it."],
+  'used-to': ['Paper is used to make books.', 'I am used to the noise.'],
+  'think-that': ["I don't know where he lives.", 'Had I known, I would have stayed.', 'Do you know what time the train leaves?', 'I know which bus goes there.'],
+  'to-purpose': ['She went to bed.', "I'm looking forward to seeing you.", 'We decided not to go out.', 'The report is believed to have been written by an expert.', "I'd like you to meet my friend."],
+  'participle-clause': ["It's too cold to go swimming.", 'She is said to have been living abroad.', 'Had it not been for the rain, we would have won.'],
+  'although': ['He talks as though he owned the place.'],
+  'verb-to': ['It is important to drink water.', 'I am happy to help.'],
+  'do-questions': ['Not only did he lose, but he also got injured.', 'Rarely do we eat out.'],
+  'therefore': ['It was late, so we went home.', 'So tired was she that she fell asleep.'],
+  'embedded-question': ['Take whatever you want.', 'I like what you did.'],
+  'nominal-relative': ['Whatever happens, I will be there.'],
+  'no-matter': ['Whoever wins gets a prize.', 'Take whatever you want.'],
+  'present-simple': ['I have had enough.'],
+  'it-cleft': ['It is important that you come.', 'It is true that he left.', 'It is a pity that he left.'],
+  'may-might': ['We might as well walk.'],
+  'should': ['Should you need help, call me.'],
+  'comparative': ['No sooner had we sat down than the phone rang.'],
+  'past-simple': ['She has washed and dried the dishes.'],
   'however': ['However hard I try, I fail.'],
   'going-to': ['I am going to the park.'],
-  'imperative': ['I like tea.', 'Do you like tea?'],
+  'imperative': ['I like tea.', 'Do you like tea?', "I'm gonna leave."],
 };
 for (const [id, list] of Object.entries(NOT)) {
   test(`no false ${id}`, async () => {
@@ -160,7 +180,10 @@ test('irregular verbs and forms', async () => {
   assert.ok(IRREGULAR.size > 140);
   const s = await analyze('She has written three books and sent them to me.');
   assert.equal(s.tokens.find((t) => t.lower === 'written').form, 'pastpart');
-  assert.equal(s.tokens.find((t) => t.lower === 'sent').form, 'past');
+  // has written … and sent: has covers both, so sent is the participle too
+  assert.equal(s.tokens.find((t) => t.lower === 'sent').form, 'pastpart');
+  const t = await analyze('She wrote three books and sent them to me.');
+  assert.equal(t.tokens.find((x) => x.lower === 'sent').form, 'past');
 });
 
 test('token offsets match the text, contractions included', async () => {

@@ -25,6 +25,7 @@ export default [
   }),
   P('comparative', 'A2', 'Comparatives', 'Comparing two things: bigger, more expensive, better (than).', '比較級: -er / more ＋ 形容詞（than 〜）。', [COMPARATIVE, { s: 'than', opt: true }], {
     group: 'comparison', ex: 'My new phone is lighter than my old one.', generic: true,
+    before: { not: { s: 'no' } }, // No sooner … than is negative-inversion's
   }),
   P('superlative', 'A2', 'Superlatives', 'The most of a group: the tallest, the most beautiful, the best.', '最上級: the ＋ -est / most ＋ 形容詞。', [{ s: ['the', 'my', 'your', 'his', 'her', 'our', 'their'] }, { alt: [[{ form: 'superlative', pos: ['ADJ', 'ADV'] }], [{ s: ['most', 'least'] }, { pos: ['ADJ', 'ADV'] }]] }], {
     group: 'comparison', ex: 'This is the most beautiful beach in the country.',
@@ -42,7 +43,8 @@ export default [
   }),
   P('should', 'A2', 'should / shouldn’t', 'Advice and opinions: You should see a doctor.', '助言（should＋原形）: 〜したほうがいい。', null, {
     group: 'modals', ex: 'You should drink more water.',
-    vg: (g) => g.time === 'should' && !g.perfect,
+    // not Should you need help, …: there should means if
+    vg: (g, c) => g.time === 'should' && !g.perfect && !c.invertedIf,
   }),
   P('could-past-ability', 'A2', 'could', 'Past ability, polite requests and possibility: I could swim when I was five. Could you help me?', 'could: 過去の能力・丁寧な依頼・可能性。', null, {
     group: 'modals', ex: 'I could read when I was four.',
@@ -74,7 +76,8 @@ export default [
   }),
   P('verb-to', 'A2', 'verb + to-infinitive', 'Verbs followed by to + verb: want, decide, hope, plan, need…', '不定詞を目的語にとる動詞（want / decide / hope ＋ to＋原形）。', null, {
     group: 'verbs', ex: 'I want to learn Spanish.',
-    vg: (g, c) => g.nonFinite === 'infinitive' && c.role === 'verbcomp',
+    // not know [what to do]: that's a question word + to
+    vg: (g, c) => g.nonFinite === 'infinitive' && c.role === 'verbcomp' && !c.roleInfo.wh,
   }),
   P('verb-ing', 'A2', 'verb + -ing', 'Verbs followed by an -ing form: enjoy, finish, mind, avoid, keep…', '動名詞を目的語にとる動詞（enjoy / finish / avoid ＋ -ing）。', null, {
     group: 'verbs', ex: 'She has finished writing her report.',

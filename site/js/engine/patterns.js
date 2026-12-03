@@ -8,7 +8,8 @@
 //       { s: lower-case surface, b: lemma, pos: UD tag, kind, form }
 //       { text: [strings] }  a run of tokens spelling one of the strings, case-
 //                            insensitive (T('as soon as'))
-//       { gap: n }  skip up to n tokens (not only … but also: [not, only, GAP(8), but, also])
+//       { gap: n }  skip up to n tokens (not only … but also: [not, only, GAP(8), but, also]);
+//                   { gap: n, stop: /^,$/ } also stops at tokens spelled like stop
 //       opt: true   the step may be skipped
 //       alt: [[steps], [steps]]  either sequence
 //       not: {…}    the token must not also match this; `{ not }` alone is a lookahead
@@ -24,7 +25,8 @@
 // Pattern options: statement: true — not in questions (Had I known… vs Had you known?);
 // question: true — only in questions.
 //
-// Pattern options: before: {…} — the token just before the match must match this;
+// Pattern options: before: {…} — the token just before the match must match this
+// (before: { not: {…} } also matches at the start of the sentence);
 // initial: true — only at the start of a sentence or clause (after , ; : or nothing);
 // start: true — only at the very start of the sentence.
 //
@@ -141,7 +143,7 @@ function matchSteps(tokens, i, steps) {
   if (step.ahead) return tokenMatches(tokens[i], step.ahead) ? matchSteps(tokens, i, rest) : -1;
   if ('gap' in step) {
     for (let k = 0; k <= step.gap && i + k <= tokens.length; k++) {
-      if (k > 0 && GAP_STOP.test(tokens[i + k - 1].surface)) break;
+      if (k > 0 && (GAP_STOP.test(tokens[i + k - 1].surface) || step.stop?.test(tokens[i + k - 1].surface))) break;
       const end = matchSteps(tokens, i + k, rest);
       if (end >= 0) return end;
     }
@@ -196,7 +198,8 @@ export function findPatterns(tokens, chunks = []) {
       continue;
     }
     for (let i = 0; i < tokens.length; i++) {
-      if (p.before && !tokenMatches(tokens[i - 1], p.before)) continue;
+      // (a before that only says what mustn't come first also holds at the very start)
+      if (p.before && !(tokens[i - 1] ? tokenMatches(tokens[i - 1], p.before) : Object.keys(p.before).every((key) => key === 'not'))) continue;
       if (p.initial && i > 0 && !CLAUSE_START.test(tokens[i - 1].surface)) continue;
       if (p.start && tokens.slice(0, i).some((t) => t.kind !== 'symbol')) continue;
       const end = matchSteps(tokens, i, p.steps);

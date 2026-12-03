@@ -69,6 +69,36 @@ false positives.
 node --test tests/*.test.mjs
 ```
 
+### Checking that breakdowns are right
+
+Breakdown should never state something false, so the engine has three kinds of tests
+besides the per-pattern ones above (`node --test tests/*.test.mjs` runs them all):
+
+- **Gold set** (`tests/gold.json`, `tests/gold.test.mjs`): sentences whose whole
+  breakdown a person has checked: every phrase's role and what it attaches to, every
+  tense, the pattern chips and the sentence type. Any change to any of those claims
+  fails, so an engine change shows exactly which breakdowns it changes. Check each,
+  and update the entry if the new breakdown is right. To add a sentence, print its
+  current breakdown with `node tests/gold.mjs "Sentence."`, check every line, and add
+  it. Where Avalon is still wrong, write the right answer and add a `todo` saying what
+  it gets wrong: that test passes while Avalon is wrong and fails once it's fixed, so
+  the `todo` gets removed. `note` says why a sentence is there.
+- **Consistency checks** (`tests/invariants.test.mjs`): claims that contradict each
+  other, checked on every line of `tests/corpus.txt` plus every pattern example,
+  sample and gold sentence. Examples: a passive chip with no passive verb, an object
+  attached to a noun, two main verbs, a question tense in a statement, a word whose
+  offsets don't match the text. These need no expected answers, so any sentence can go
+  in the corpus, including odd input (headings, URLs, emoji) that must not break
+  anything. The corpus is grouped by difficulty, from everyday sentences to inversion,
+  clefts and long formal ones. To look for new problems, write a batch at a level it
+  doesn't cover yet, read each breakdown (`node tests/gold.mjs "…"`), fix what's wrong,
+  and add the batch to the corpus and the fixed sentences to the gold set.
+- **False positives** (the `NOT` table in `tests/engine.test.mjs`): sentences that
+  must not show a given chip.
+
+When you fix a wrong breakdown, add the sentence to the gold set (with a `note` on what
+used to be wrong), and add any wrong chip to the `NOT` table.
+
 ## Browsers
 
 Avalon is written for current browsers. Every change runs the browser tests (`tests/browsers.json`) once on its way through development in Chrome, Edge, Chromium, Firefox and WebKit, at desktop size and as an Android phone and an iPhone, and a deploy only goes out when they pass. Real Safari runs weekly. ✅ means checked on the date shown; ❔ means not checked yet, not that it fails. Real phones are checked by hand (the "Testing in browsers" guide in concatn8-modules).

@@ -111,7 +111,8 @@ export default [
   }),
   P('embedded-question', 'B2', 'Indirect questions', 'A question inside a sentence keeps statement word order: Can you tell me where the station is?', '間接疑問: 疑問詞＋主語＋動詞の語順になる。', null, {
     group: 'questions', ex: 'Can you tell me where the station is?',
-    clause: (c, m, chunks) => c.role === 'quote' && introOf(c, chunks)?.role === 'question',
+    // (also if / whether: I wonder if he'll come)
+    clause: (c, m, chunks) => c.role === 'quote' && (introOf(c, chunks)?.role === 'question' || !!introOf(c, chunks)?.wh || ['if', 'whether'].includes(c.roleInfo.connector)),
   }),
   P('reporting-verbs', 'B2', 'Reporting verbs + to / -ing', 'Verbs that summarise what someone said: She advised me to rest. He denied stealing it.', '伝達動詞（advise / warn / deny / suggest…）の型。', [{ b: ['advise', 'warn', 'remind', 'persuade', 'encourage', 'invite', 'urge', 'beg', 'order', 'forbid'], pos: 'VERB' }, { pos: ['PRON', 'PROPN', 'NOUN'] }, { s: 'to', opt: true }, { s: 'not', opt: true }, BASE], {
     group: 'reported', ex: 'The doctor advised me to rest.',
